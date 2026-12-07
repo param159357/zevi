@@ -3,6 +3,14 @@
 Working notes for Zevi. Read [SPEC.md](SPEC.md) for what the product is and why;
 this file covers how the code is built.
 
+**Payment update (2026-09-27):** New checkout uses Cashfree sandbox collection.
+The provider-independent settlement migration is applied. Razorpay remains for
+legacy refunds/callbacks and existing KYC. Cashfree production collection,
+refunds, payouts and fee reconciliation are not enabled. Provider checkout
+verification is blocked by `payment_gateway_inactive`; see
+[docs/cashfree-collection.md](docs/cashfree-collection.md). The Razorpay-specific
+descriptions below describe the earlier implementation.
+
 **Status: a job runs end to end, and money can now go back to a client.**
 The app scaffold, Supabase clients, folder structure and the full database schema
 are in place and pushed. Signup and login work end to end for both sides — email
@@ -15,7 +23,8 @@ captions and submit them, and an admin can approve, flag or reject from the
 console queue. An approved worker sees the category-filtered feed, reads a brief
 and opts in with the three short fields. The client reads that list, sorted by
 rating, with each worker's samples beside their three answers, and picks one
-— which charges their card through Razorpay, holds the budget in escrow and
+— which charges them through Cashfree (sandbox only; Razorpay before
+2026-09-27), holds the budget in escrow and
 writes the ledger entries, in the same transaction that assigns the job. The
 worker then delivers: files upload straight to storage, images and PDFs get a
 real watermarked derivative, and the client accepts, asks for the one free
@@ -89,9 +98,11 @@ Nothing beyond that: no chat, no ratings — and **money still cannot reach a
 worker**. The payout batch assembles and stops: the disbursement step that turns
 a `payouts` row into a bank transfer, writes `payout_paid` to the ledger and
 handles a failure is not built. That is now the single thing standing between
-this and a worker holding the money, and with refunds wired it is the last money
-path that ends in a row rather than a transfer. Sentry is unwired, and uploads
-sit in Supabase Storage until R2 replaces it.
+this and a worker holding the money. **Refunds are wired for Razorpay payments
+only**: the drain skips Cashfree rows, so a cancellation or dispute on a job paid
+through Cashfree writes a `pending` refund that nothing will issue until Cashfree
+refunds exist. Sentry is unwired, and uploads sit in Supabase Storage until R2
+replaces it.
 
 ---
 
@@ -211,7 +222,7 @@ than the generator — write them the generator's way.
 | DB + Auth | Supabase (Postgres) | `@supabase/supabase-js`, `@supabase/ssr` |
 | Files | Cloudflare R2 | not wired up |
 | Watermarks | `sharp` (raster) · `pdf-lib` (PDF) | delivery previews, generated server-side |
-| Payments | Razorpay | charge, escrow and refunds wired; Route transfers need KYC |
+| Payments | Cashfree (collection, sandbox) · Razorpay (legacy refunds, KYC) | see docs/cashfree-collection.md; payouts and Cashfree refunds not built |
 | Email | Amazon SES | SESv2 over `fetch`, signed by hand — no SDK |
 | SMS | MSG91 | Flow API over `fetch`; the message text lives on DLT, not here |
 | Errors | Sentry | not wired up |
@@ -236,7 +247,7 @@ src/
 │   ├── (dev)/           development-only screens — /dev/emails, which 404s in
 │   │                    production and reads nothing but the sample payloads
 │   ├── auth/callback/   where the email confirmation link lands
-│   ├── api/             route handlers — webhooks (Razorpay), cron, uploads
+│   ├── api/             route handlers — webhooks (Cashfree, Razorpay, SES), cron, uploads
 │   ├── layout.tsx       root layout
 │   └── globals.css      Tailwind entry + theme tokens
 ├── components/
@@ -254,7 +265,9 @@ src/
 │   │                    disputes · users · payouts · decisions (the four
 │   │                    money-and-account actions 0034 added)
 │   ├── money/           commission.ts (the calculator) · rates.ts (lookup)
-│   ├── payments/        Razorpay: actions · settle · razorpay · signature · quote
+│   ├── payments/        actions · quote · cashfree · cashfree-settle ·
+│   │                    cashfree-signature · checkout-client (current);
+│   │                    razorpay · settle · signature (legacy)
 │   ├── refunds/         money going back: drain (the queue) · absorption (the
 │   │                    gateway cost spec §14 absorbs) · queries · types
 │   ├── payouts/         the twice-weekly cycle: cycle · eligibility · queries · types
@@ -343,7 +356,7 @@ Rules:
 
 ### Schema
 
-40 migrations, 83 tables, RLS on every one. What to know before writing a query:
+41 migrations, 83 tables, RLS on every one. What to know before writing a query:
 
 - **`profiles` is PII and no policy exposes it to another *user*.** What others
   may see lives in `public_profiles` (a trigger-maintained projection),
@@ -741,6 +754,15 @@ Spec §5's other half, and the moment the job stops being a posting.
 
 ## Payment at selection
 
+> **Superseded for new checkouts (2026-09-27).** Collection now goes through
+> Cashfree: `startJobPayment()` reserves the payment and a deterministic order id
+> in one transaction, the browser opens Cashfree's checkout, and
+> `settleCashfreePayment()` verifies the order with Cashfree's API before the
+> same settle-and-assign transaction runs. `/api/webhooks/cashfree` is the
+> backstop. The invariants below still hold; the Razorpay flow shown is what
+> legacy payments went through. Details in
+> [docs/cashfree-collection.md](docs/cashfree-collection.md).
+
 Spec §4, step 5: "client picks one, payment happens here, into escrow." One
 moment, four things that must all happen or none of them.
 
@@ -859,9 +881,9 @@ request_job_revision()  the one free one   job → revision_requested, clock sto
   the free one and the copy points at a case rather than at support.
   `job_revisions.due_at` stays null — the spec sets no revision turnaround, and
   inventing one invents a lateness penalty with it.
-- **Reminders are not built.** Spec §5 wants nudges at 12h/30h and 24h/60h;
-  there is no email provider, so `reminder_1_sent_at` and `reminder_2_sent_at`
-  stay null rather than being stamped for a message nobody sent.
+- **Reminders are built**, swept by the hourly auto-accept cron
+  (`lib/deliveries/reminders.ts`) — see "Reminders are swept, not scheduled"
+  in the Email section.
 - The earning lands `confirmed`, or `on_hold` for a new client's first three
   jobs (spec §6's chargeback window). What moves it from there is the cycle
   below.
@@ -1131,6 +1153,10 @@ post_delivery    refused: accept, revise, or dispute
 ## Refunds
 
 Spec §14, and the first direction money moves *out* of the platform account.
+
+> **Razorpay payments only.** `claim_refund_batch()` excludes Cashfree payments
+> so a Cashfree payment id is never sent to Razorpay. A refund owed on a
+> Cashfree-paid job stays `pending` until Cashfree refunds are built.
 
 ```
 request_job_cancellation()  ──┐
