@@ -9,8 +9,9 @@
 
 /** Spec §5. Also `jobs_publishable` and `job.min_budget_paise`. */
 export const MIN_BUDGET_PAISE = 14_900;
-/** Spec §10 — capped for the first three months. `job.max_budget_paise`. */
-export const MAX_BUDGET_PAISE = 500_000;
+// No maximum budget. Spec §10's ₹5,000 launch cap was lifted on 2026-12-07:
+// Zevi starts with small jobs but is not limited to them. A client's first job
+// above `job.manual_review_above_paise` (₹2,000) still goes to manual review.
 
 export const TITLE_MIN_LENGTH = 5;
 export const TITLE_MAX_LENGTH = 120;

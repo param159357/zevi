@@ -356,7 +356,7 @@ Rules:
 
 ### Schema
 
-41 migrations, 83 tables, RLS on every one. What to know before writing a query:
+42 migrations, 83 tables, RLS on every one. What to know before writing a query:
 
 - **`profiles` is PII and no policy exposes it to another *user*.** What others
   may see lives in `public_profiles` (a trigger-maintained projection),
@@ -467,7 +467,10 @@ Rules:
 - **Posting goes through `publish_job()`** (0022), the same way: it locks the
   row, decides open vs `pending_moderation`, and writes the moderation and
   classification queue rows in the same transaction. Never move a job out of
-  'draft' by hand.
+  'draft' by hand. **There is no maximum budget** (lifted 2026-12-07, migration
+  `20261207120000`): spec §10's ₹5,000 launch cap is gone, and a client's
+  first job above `job.manual_review_above_paise` (₹2,000) going to
+  `pending_moderation` is what guards a large job now.
 - **Only a draft may be incomplete.** 0022 made `title`, `description` and
   `budget_paise` nullable so autosave can store a half-written brief;
   `jobs_publishable` re-imposes every rule the moment the status is anything but

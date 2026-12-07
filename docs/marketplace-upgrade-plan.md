@@ -28,7 +28,7 @@ Cashfree refunds, freelancer payouts or another feature without approval.
 | Payments | Razorpay collection/refund modules; payout batches stop before disbursement | Cashfree migration with collection, settlement, payout and refund reconciliation; preserve legacy transactions |
 | Signup | Shared login; role-specific onboarding; local SMS fallback prints OTP | Reliable real verification, resume, explicit dual-role workspace switching |
 | Hiring | Payment at selection; five opt-ins and 20-second timer | Availability confirmation, bounded reservation, then funding; replace waiting timer |
-| Limits | Initial minimum ₹149 and maximum ₹5,000 | Retain initially; increase only with tested larger-project support |
+| Limits | Minimum ₹149; the ₹5,000 maximum was removed 2026-12-07 (owner decision) | Large first jobs go to manual review; revisit deadline caps for long projects |
 | Reviews | Current auto-accept windows 36 hours / 3 days; reminder code exists | Proposed 72 hours / five days with revision/dispute/incident guards |
 | Cancellation | Elapsed-time client refund tiers; worker cancellation missing | Both-sided cancellation and evidence-based settlement |
 | KYC | Name mismatch can permanently block; no override under old spec | Restricted verification state, correction and controlled review |

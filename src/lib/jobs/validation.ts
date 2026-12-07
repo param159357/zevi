@@ -14,7 +14,6 @@
 import {
   DESCRIPTION_MAX_LENGTH,
   DESCRIPTION_MIN_LENGTH,
-  MAX_BUDGET_PAISE,
   MIN_BUDGET_PAISE,
   TITLE_MAX_LENGTH,
   TITLE_MIN_LENGTH,
@@ -95,12 +94,6 @@ export function parseBudgetPaise(input: unknown): Parsed<number> {
   // Spec §5 — the floor. Below it, commission is larger than the job.
   if (paise < MIN_BUDGET_PAISE) {
     return fail(`The minimum budget is ${formatPaiseCompact(MIN_BUDGET_PAISE)}.`);
-  }
-  // Spec §10 — the value cap for the first three months.
-  if (paise > MAX_BUDGET_PAISE) {
-    return fail(
-      `Jobs are capped at ${formatPaiseCompact(MAX_BUDGET_PAISE)} for now. Write to us for anything larger.`,
-    );
   }
 
   return ok(paise);

@@ -114,7 +114,7 @@ Email + mobile, both compulsory and verified.
 ### Posting a job
 - Category tiles, or **"Other"**
 - Title, description, attachments
-- **Minimum budget ₹149**
+- **Minimum budget ₹149**, no maximum
 - Client sets deadline, capped by value: under ₹2,000 → 7 days max · ₹2,000–4,999 → 15 days · ₹5,000+ → 30 days
 - Fee shown as a separate line, never hidden
 - Drafts saved automatically
@@ -413,7 +413,7 @@ Ordinary failures can't bankrupt you — at 500 completed jobs you'd need 1,420 
 
 - Worker payout held **14 days** on a new client's first 3 jobs
 - **Manual admin review on any first job above ₹2,000**
-- **Cap job value at ₹5,000 for the first 3 months**
+- ~~Cap job value at ₹5,000 for the first 3 months~~ — **lifted 2026-12-07.** Zevi starts with small jobs but is not limited to them; the manual review on a first job above ₹2,000 (above) is what guards large jobs.
 - Auto-flag when client and worker share device, IP, or payout destination
 - **Reserve 2% of monthly GMV** — never counted as profit
 - Worker earnings freeze on any chargeback pending investigation
