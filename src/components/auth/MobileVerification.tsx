@@ -83,7 +83,7 @@ export function MobileVerification({ defaultMobile }: { defaultMobile: string | 
         <SubmitButton pendingLabel="Checking…">Verify mobile</SubmitButton>
       </form>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <form action={sendAction}>
           {mobile ? <input type="hidden" name="mobile" value={mobile} /> : null}
           <SubmitButton

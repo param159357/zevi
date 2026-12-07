@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -59,17 +60,7 @@ export default async function WorkerWorkPage() {
       </div>
 
       {jobs.length === 0 ? (
-        <div className="border-border space-y-3 rounded-xl border border-dashed px-4 py-8 text-center">
-          <p className="text-muted text-sm">
-            A client has to pick you before a job shows up here.
-          </p>
-          <Link
-            href={WORKER_ROUTES.feed}
-            className="text-foreground inline-block text-sm underline underline-offset-4"
-          >
-            Browse open jobs
-          </Link>
-        </div>
+        <EmptyState title="Make space for great work." description="Projects appear here when a client chooses you. Explore opportunities that match your skills to get started." href={WORKER_ROUTES.feed} action="Explore projects" />
       ) : (
         <ul className="border-border divide-border divide-y rounded-xl border">
           {jobs.map((job) => (
@@ -103,7 +94,7 @@ export default async function WorkerWorkPage() {
 
               <span
                 className={cn(
-                  "shrink-0 text-xs",
+                  "project-status shrink-0",
                   STATUS_TONES[job.status] ?? "text-foreground",
                 )}
               >

@@ -55,7 +55,7 @@ export function TextArea({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            "w-full resize-y bg-transparent px-3 py-2.5 text-sm outline-none",
+            "w-full resize-y bg-transparent px-3.5 py-3 text-base leading-relaxed outline-none",
             "placeholder:text-muted/70",
             className,
           )}

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./workspace.css";
 
 /*
  * Theme tokens. Tailwind v4 has no config file by design — this is the config.
@@ -9,33 +10,18 @@
  */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #faf9f5;
+  --foreground: #213c2d;
   --surface: #ffffff;
-  --surface-muted: #f6f6f7;
-  --border: #e4e4e7;
-  --muted: #5b6472;
-  --primary: #18181b;
-  --primary-foreground: #fafafa;
-  --accent: #4338ca;
+  --surface-muted: #f0f3e9;
+  --border: #dce2d6;
+  --muted: #606d64;
+  --primary: #234e36;
+  --primary-foreground: #ffffff;
+  --accent: #456d3d;
   --danger: #b42318;
-  --success: #067647;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --surface: #131316;
-    --surface-muted: #1a1a1e;
-    --border: #2a2a30;
-    --muted: #a0a0ab;
-    --primary: #fafafa;
-    --primary-foreground: #18181b;
-    --accent: #a5b4fc;
-    --danger: #f97066;
-    --success: #47cd89;
-  }
+  --success: #267345;
 }
 
 @theme inline {

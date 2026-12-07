@@ -242,7 +242,7 @@ export function JobPostForm({
 
   return (
     <form
-      className="space-y-8"
+      className="job-post-form space-y-8"
       onSubmit={(event) => {
         event.preventDefault();
         submit();

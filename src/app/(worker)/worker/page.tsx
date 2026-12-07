@@ -86,7 +86,9 @@ export default async function WorkerHomePage() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
+      <div className="workspace-banner">
+        <div className="w-full space-y-2">
+        <p className="workspace-eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
         <h1 className="text-2xl font-semibold tracking-tight">
           Welcome, {context.profile.display_name ?? context.profile.full_name}
         </h1>
@@ -97,7 +99,19 @@ export default async function WorkerHomePage() {
               ? "One step left before jobs start showing up in your feed."
               : `${remaining} steps left before jobs start showing up in your feed.`}
         </p>
+        {!approved ? <progress className="workspace-progress" value={steps.length - remaining} max={steps.length} aria-label="Profile setup completed" /> : null}
+        </div>
+        {approved ? <Link className="action-link" href={WORKER_ROUTES.feed}>Find a project ↗</Link> : null}
       </div>
+
+      <dl className="workspace-stats" aria-label="Portfolio overview">
+        <div className="workspace-stat"><dt>Your categories</dt><dd>{names.length}</dd></div>
+        <div className="workspace-stat"><dt>Work samples</dt><dd>{sampleCount}</dd></div>
+        <div className="workspace-stat"><dt>Setup steps complete</dt><dd>{steps.length - remaining} / {steps.length}</dd></div>
+        <div className="workspace-stat"><dt>Profile status</dt><dd className="!text-lg">{approved ? "Approved" : application?.status === "submitted" ? "In review" : "Getting ready"}</dd></div>
+      </dl>
+
+      <h2 className="font-semibold">{approved ? "Your profile at a glance" : "Make your profile work for you"}</h2>
 
       <ol className="border-border divide-border divide-y rounded-xl border">
         {steps.map((step) => (

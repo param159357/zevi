@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import styles from "./auth.module.css";
 
 export function AuthCard({
   title,
@@ -12,16 +13,16 @@ export function AuthCard({
   footer?: ReactNode;
 }) {
   return (
-    <div className="border-border bg-surface w-full rounded-2xl border p-6 sm:p-8">
-      <div className="mb-6 space-y-2">
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+    <div className={styles.card}>
+      <div className={styles.intro}>
+        <h1>{title}</h1>
         {description ? <p className="text-muted text-sm">{description}</p> : null}
       </div>
 
       {children}
 
       {footer ? (
-        <div className="border-border text-muted mt-6 border-t pt-4 text-sm">{footer}</div>
+        <div className={styles.cardFooter}>{footer}</div>
       ) : null}
     </div>
   );

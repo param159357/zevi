@@ -10,6 +10,7 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
   error?: string;
   /** Fixed text inside the field — the `+91` on a mobile number. */
   prefix?: string;
+  suffix?: ReactNode;
 };
 
 export function TextField({
@@ -18,6 +19,7 @@ export function TextField({
   hint,
   error,
   prefix,
+  suffix,
   className,
   ...props
 }: TextFieldProps) {
@@ -57,13 +59,14 @@ export function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            "w-full bg-transparent px-3 py-2.5 text-sm outline-none",
+            "min-h-12 min-w-0 w-full bg-transparent px-3.5 py-3 text-base outline-none",
             "placeholder:text-muted/70",
             prefix && "pl-2",
             className,
           )}
           {...props}
         />
+        {suffix}
       </div>
 
       {error ? (

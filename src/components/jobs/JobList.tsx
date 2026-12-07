@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 import { EDITABLE_JOB_STATUSES, JOB_ROUTES, REVIEWABLE_JOB_STATUSES } from "@/lib/constants/jobs";
 import type { ClientJobSummary } from "@/lib/jobs/queries";
@@ -32,14 +33,12 @@ const STATUS_TONES: Partial<Record<JobStatus, string>> = {
 export function JobList({ jobs }: { jobs: ClientJobSummary[] }) {
   if (jobs.length === 0) {
     return (
-      <p className="text-muted border-border rounded-xl border border-dashed px-4 py-8 text-center text-sm">
-        Nothing posted yet.
-      </p>
+      <EmptyState title="Let’s bring that idea to life." description="Start with a brief, set your budget, and connect with people who can make it happen. Posting is free." href={JOB_ROUTES.post} action="Post your first project" />
     );
   }
 
   return (
-    <ul className="border-border divide-border divide-y rounded-xl border">
+    <ul className="project-list">
       {jobs.map((job) => {
         const editable = (EDITABLE_JOB_STATUSES as readonly string[]).includes(job.status);
         // The shortlist is worth a link once there is something on it: someone
@@ -100,7 +99,7 @@ export function JobList({ jobs }: { jobs: ClientJobSummary[] }) {
 
             <span
               className={cn(
-                "shrink-0 text-xs",
+                "project-status shrink-0",
                 STATUS_TONES[job.status] ?? "text-foreground",
               )}
             >

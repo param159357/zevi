@@ -6,19 +6,20 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { RoleChooser, type RoleOption } from "@/components/auth/RoleChooser";
 import { destinationFor, getAuthContext } from "@/lib/auth/session";
 import { AUTH_ROUTES } from "@/lib/constants/auth";
+import styles from "@/components/auth/auth.module.css";
 
 export const metadata: Metadata = { title: "Join Zevi" };
 
 const OPTIONS: Array<RoleOption & { href: string }> = [
   {
     role: "client",
-    title: "I need work done",
+    title: "I’m here to hire",
     blurb: "Post a job, pick from a shortlist, pay only once you've chosen someone.",
     href: AUTH_ROUTES.signupClient,
   },
   {
     role: "worker",
-    title: "I want to do the work",
+    title: "I’m here to freelance",
     blurb: "Show your samples, get approved, take jobs in up to three categories.",
     href: AUTH_ROUTES.signupWorker,
   },
@@ -37,11 +38,11 @@ export default async function SignupPage() {
 
   return (
     <AuthCard
-      title={signedInWithoutRole ? "One thing left" : "Join Zevi"}
+      title={signedInWithoutRole ? "One thing left" : "Make your next move."}
       description={
         signedInWithoutRole
           ? "Your email and mobile are verified. How do you want to use Zevi?"
-          : "Two front doors. Pick the one that fits — you can add the other later."
+          : "Good work starts with a connection. Choose how you’d like to get started."
       }
       footer={
         signedInWithoutRole ? undefined : (
@@ -62,10 +63,11 @@ export default async function SignupPage() {
             <Link
               key={option.role}
               href={option.href}
-              className="border-border hover:bg-surface-muted block rounded-lg border p-4 transition-colors"
+              className={styles.role}
             >
-              <p className="text-sm font-medium">{option.title}</p>
-              <p className="text-muted mt-1 text-xs">{option.blurb}</p>
+              <span className={styles.roleIcon} aria-hidden="true">{option.role === "client" ? "↗" : "✳"}</span>
+              <div><strong>{option.title}</strong><p>{option.blurb}</p></div>
+              <span aria-hidden="true">→</span>
             </Link>
           ))}
         </div>

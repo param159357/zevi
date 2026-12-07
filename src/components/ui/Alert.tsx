@@ -23,6 +23,7 @@ export function Alert({
     <p
       // Errors interrupt; a notice can wait for the next natural pause.
       role={tone === "error" ? "alert" : "status"}
+      tabIndex={tone === "error" ? -1 : undefined}
       className={cn("rounded-lg border px-3 py-2.5 text-sm", TONES[tone], className)}
     >
       {children}

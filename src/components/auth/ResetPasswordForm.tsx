@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
-import { TextField } from "@/components/ui/TextField";
+import { PasswordField } from "./PasswordField";
 import { setNewPassword } from "@/lib/auth/actions";
 import { IDLE_FORM_STATE } from "@/lib/auth/types";
 import { AUTH_ROUTES, PASSWORD_MIN_LENGTH } from "@/lib/constants/auth";
@@ -27,10 +27,9 @@ export function ResetPasswordForm() {
         </Alert>
       ) : null}
 
-      <TextField
+      <PasswordField
         name="password"
         label="New password"
-        type="password"
         autoComplete="new-password"
         minLength={PASSWORD_MIN_LENGTH}
         hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
@@ -38,10 +37,9 @@ export function ResetPasswordForm() {
         error={state.fieldErrors?.password}
       />
 
-      <TextField
+      <PasswordField
         name="confirmPassword"
         label="New password again"
-        type="password"
         autoComplete="new-password"
         required
         error={state.fieldErrors?.confirmPassword}

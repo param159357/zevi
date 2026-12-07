@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { ADMIN_ROUTES } from "@/lib/constants/workers";
-import { cn } from "@/lib/utils/cn";
+
 
 /**
  * The console's modules (spec §7).
@@ -45,8 +45,8 @@ export function AdminNav({
   if (links.length < 2) return null;
 
   return (
-    <nav aria-label="Console" className="border-border border-b">
-      <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4">
+    <nav aria-label="Console" >
+      <ul className="workspace-links">
         {links.map((link) => {
           // Home would match every path under /admin if it were a prefix test.
           const active = link.exact ? pathname === link.href : pathname.startsWith(link.href);
@@ -56,12 +56,7 @@ export function AdminNav({
               <Link
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "-mb-px inline-block border-b-2 px-3 py-2.5 text-sm whitespace-nowrap transition-colors",
-                  active
-                    ? "border-accent text-foreground"
-                    : "text-muted hover:text-foreground border-transparent",
-                )}
+
               >
                 {link.label}
               </Link>
