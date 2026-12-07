@@ -75,6 +75,12 @@ export function isRazorpayConfigured(): boolean {
   );
 }
 
+/** Cashfree collection is sandbox-only until refunds and payouts are migrated. */
+export function isCashfreeConfigured(): boolean {
+  return Boolean(process.env.CASHFREE_APP_ID && process.env.CASHFREE_SECRET_KEY &&
+    process.env.CASHFREE_ENV === "sandbox");
+}
+
 /**
  * True when a worker can actually be put through KYC (spec §6): Razorpay's keys,
  * the RazorpayX account the penny drop is debited from, and the pepper the
@@ -153,6 +159,12 @@ export function isSmsConfigured(): boolean {
  * browser bundle — don't.
  */
 export const serverEnv = {
+  get cashfreeAppId() {
+    return required("CASHFREE_APP_ID", process.env.CASHFREE_APP_ID);
+  },
+  get cashfreeSecretKey() {
+    return required("CASHFREE_SECRET_KEY", process.env.CASHFREE_SECRET_KEY);
+  },
   get supabaseServiceRoleKey() {
     return required(
       "SUPABASE_SERVICE_ROLE_KEY",

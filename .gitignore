@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/supabase/cashfree-migration-check.sql
 /out/
 
 # production

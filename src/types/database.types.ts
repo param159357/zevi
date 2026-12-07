@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.5"
   }
   graphql_public: {
     Tables: {
@@ -2763,12 +2763,15 @@ export type Database = {
         Row: {
           amount_paise: number
           captured_at: string | null
+          cashfree_order_id: string | null
+          cashfree_payment_id: string | null
           client_commission_paise: number
           client_id: string
           client_tax_paise: number
           created_at: string
           failed_at: string | null
           failure_reason: string | null
+          gateway_cost_recorded: boolean
           gateway_fee_paise: number
           gateway_tax_paise: number
           id: string
@@ -2777,6 +2780,7 @@ export type Database = {
           method: string | null
           opt_in_id: string | null
           payer_ip: unknown
+          provider: string
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
           refunded_paise: number
@@ -2786,12 +2790,15 @@ export type Database = {
         Insert: {
           amount_paise: number
           captured_at?: string | null
+          cashfree_order_id?: string | null
+          cashfree_payment_id?: string | null
           client_commission_paise?: number
           client_id: string
           client_tax_paise?: number
           created_at?: string
           failed_at?: string | null
           failure_reason?: string | null
+          gateway_cost_recorded?: boolean
           gateway_fee_paise?: number
           gateway_tax_paise?: number
           id?: string
@@ -2800,6 +2807,7 @@ export type Database = {
           method?: string | null
           opt_in_id?: string | null
           payer_ip?: unknown
+          provider?: string
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           refunded_paise?: number
@@ -2809,12 +2817,15 @@ export type Database = {
         Update: {
           amount_paise?: number
           captured_at?: string | null
+          cashfree_order_id?: string | null
+          cashfree_payment_id?: string | null
           client_commission_paise?: number
           client_id?: string
           client_tax_paise?: number
           created_at?: string
           failed_at?: string | null
           failure_reason?: string | null
+          gateway_cost_recorded?: boolean
           gateway_fee_paise?: number
           gateway_tax_paise?: number
           id?: string
@@ -2823,6 +2834,7 @@ export type Database = {
           method?: string | null
           opt_in_id?: string | null
           payer_ip?: unknown
+          provider?: string
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           refunded_paise?: number
@@ -5259,12 +5271,15 @@ export type Database = {
         Returns: {
           amount_paise: number
           captured_at: string | null
+          cashfree_order_id: string | null
+          cashfree_payment_id: string | null
           client_commission_paise: number
           client_id: string
           client_tax_paise: number
           created_at: string
           failed_at: string | null
           failure_reason: string | null
+          gateway_cost_recorded: boolean
           gateway_fee_paise: number
           gateway_tax_paise: number
           id: string
@@ -5273,6 +5288,7 @@ export type Database = {
           method: string | null
           opt_in_id: string | null
           payer_ip: unknown
+          provider: string
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
           refunded_paise: number
@@ -5338,6 +5354,49 @@ export type Database = {
         Returns: undefined
       }
       max_deadline_days: { Args: { budget_paise: number }; Returns: number }
+      open_cashfree_job_payment: {
+        Args: {
+          p_actor_id: string
+          p_job_id: string
+          p_opt_in_id: string
+          p_price: Json
+          p_slab_id: string
+          p_tax_rate_id: string
+        }
+        Returns: {
+          amount_paise: number
+          captured_at: string | null
+          cashfree_order_id: string | null
+          cashfree_payment_id: string | null
+          client_commission_paise: number
+          client_id: string
+          client_tax_paise: number
+          created_at: string
+          failed_at: string | null
+          failure_reason: string | null
+          gateway_cost_recorded: boolean
+          gateway_fee_paise: number
+          gateway_tax_paise: number
+          id: string
+          job_budget_paise: number
+          job_id: string
+          method: string | null
+          opt_in_id: string | null
+          payer_ip: unknown
+          provider: string
+          razorpay_order_id: string | null
+          razorpay_payment_id: string | null
+          refunded_paise: number
+          status: Database["public"]["Enums"]["payment_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       open_dispute: {
         Args: {
           p_actor_id: string
@@ -5366,12 +5425,15 @@ export type Database = {
         Returns: {
           amount_paise: number
           captured_at: string | null
+          cashfree_order_id: string | null
+          cashfree_payment_id: string | null
           client_commission_paise: number
           client_id: string
           client_tax_paise: number
           created_at: string
           failed_at: string | null
           failure_reason: string | null
+          gateway_cost_recorded: boolean
           gateway_fee_paise: number
           gateway_tax_paise: number
           id: string
@@ -5380,6 +5442,7 @@ export type Database = {
           method: string | null
           opt_in_id: string | null
           payer_ip: unknown
+          provider: string
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
           refunded_paise: number
@@ -5611,6 +5674,35 @@ export type Database = {
       setting_int: {
         Args: { fallback: number; setting_key: string }
         Returns: number
+      }
+      settle_cashfree_job_payment: {
+        Args: {
+          p_actor_id?: string
+          p_amount_paise: number
+          p_gateway_payment_id: string
+          p_method?: string
+          p_order_id: string
+          p_payment_id: string
+        }
+        Returns: {
+          assigned_at: string
+          created_at: string
+          ended_at: string | null
+          ended_reason: string | null
+          id: string
+          job_id: string
+          opt_in_id: string | null
+          payment_id: string | null
+          source: Database["public"]["Enums"]["assignment_source"]
+          status: Database["public"]["Enums"]["assignment_status"]
+          worker_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "job_assignments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       settle_job_payment_and_assign: {
         Args: { p_actor_id?: string; p_payment_id: string }
@@ -6110,12 +6202,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -6139,11 +6231,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -6164,11 +6256,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -6189,11 +6281,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -6206,11 +6298,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
