@@ -5573,7 +5573,6 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      reveal_expired_ratings: { Args: never; Returns: number }
       request_phone_verification: {
         Args: {
           p_mobile: string
@@ -5626,6 +5625,7 @@ export type Database = {
           status: string
         }[]
       }
+      reveal_expired_ratings: { Args: never; Returns: number }
       review_payout_batch: {
         Args: {
           p_admin_id: string
