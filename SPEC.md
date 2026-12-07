@@ -1,6 +1,6 @@
 # ZEVI — Master Specification
 
-> Historical baseline: parts of this document describe plans rather than implemented features. The proposed replacement rules are in [docs/marketplace-rulebook.md](docs/marketplace-rulebook.md), awaiting owner approval. See [the gated upgrade plan](docs/marketplace-upgrade-plan.md) for current work. Cashfree is the selected replacement provider; Razorpay remains in the existing implementation until its migration is approved and completed.
+> Detailed rulebook. Direction, decisions made since, and the roadmap are in [docs/product.md](docs/product.md), which wins where the two disagree. Payments run on Razorpay; there is no maximum job value.
 
 *Micro-gig marketplace for small digital work*
 

@@ -177,6 +177,18 @@
 .limeButton:hover { background: #e4ffa2; transform: translateY(-2px); }
 .ctaFootnote { display: block; color: #99b18a; font-size: 9px; margin-top: 18px; }
 .ctaDecor { position: absolute; right: -50px; top: 20px; z-index: -1; color: #ffffff04; -webkit-text-stroke: 1px #7e9c6340; font-size: 465px; line-height: 1; transform: rotate(10deg); }
+.promiseSection { padding: 84px max(48px, calc((100vw - 1224px) / 2)); display: grid; gap: 44px; }
+.promiseIntro { max-width: 560px; }
+.promiseIntro > p:last-child { margin-top: 18px; color: #647063; font-size: 14px; line-height: 1.7; }
+.promiseGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.promiseGrid article { background: white; border: 1px solid #213c2d14; border-radius: 12px; padding: 24px 22px; display: grid; align-content: start; gap: 10px; }
+.promiseFigure { font-size: 30px; font-weight: 600; letter-spacing: -1.4px; color: #426d3d; }
+.promiseGrid h3 { font-size: 16px; font-weight: 600; letter-spacing: -.3px; }
+.promiseGrid p { font-size: 12px; line-height: 1.75; color: #6b7666; }
+.legalNav { display: flex; flex-wrap: wrap; gap: 22px; padding-bottom: 20px; font-size: 11px; color: #6b7666; }
+.legalNav a:hover { color: #739345; }
+@media (max-width: 1024px) { .promiseGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .promiseSection { padding: 56px 22px; } .promiseGrid { grid-template-columns: 1fr; } }
 .footer { max-width: 1320px; margin: auto; padding: 47px 48px 23px; }
 .footerTop { display: flex; justify-content: space-between; gap: 40px; padding-bottom: 36px; }
 .footer .brand { font-size: 36px; }

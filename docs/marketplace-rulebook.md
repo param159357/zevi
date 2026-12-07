@@ -1,3 +1,5 @@
+> **Background only (2026-12-07).** Direction and decisions now live in [product.md](product.md). References to Cashfree below are historical; Razorpay is the provider.
+
 # Zevi marketplace rulebook — proposed baseline v0.1
 
 Status: Step 1 complete for owner review; not approved for implementation or published to users.

@@ -3,13 +3,13 @@
 Working notes for Zevi. Read [SPEC.md](SPEC.md) for what the product is and why;
 this file covers how the code is built.
 
-**Payment update (2026-09-27):** New checkout uses Cashfree sandbox collection.
-The provider-independent settlement migration is applied. Razorpay remains for
-legacy refunds/callbacks and existing KYC. Cashfree production collection,
-refunds, payouts and fee reconciliation are not enabled. Provider checkout
-verification is blocked by `payment_gateway_inactive`; see
-[docs/cashfree-collection.md](docs/cashfree-collection.md). The Razorpay-specific
-descriptions below describe the earlier implementation.
+**Payment provider (2026-12-07):** Razorpay, for everything — collection,
+refunds and KYC. A Cashfree sandbox integration was built in September and
+removed in December on the owner's decision; its migration
+(`20260927132703_cashfree_collection`) stays applied because migrations are
+forward-only, so `payments.provider` and the `cashfree_*` columns exist and
+are simply never written. Product direction and the roadmap are in
+[docs/product.md](docs/product.md).
 
 **Status: a job runs end to end, and money can now go back to a client.**
 The app scaffold, Supabase clients, folder structure and the full database schema
@@ -23,8 +23,7 @@ captions and submit them, and an admin can approve, flag or reject from the
 console queue. An approved worker sees the category-filtered feed, reads a brief
 and opts in with the three short fields. The client reads that list, sorted by
 rating, with each worker's samples beside their three answers, and picks one
-— which charges them through Cashfree (sandbox only; Razorpay before
-2026-09-27), holds the budget in escrow and
+— which charges them through Razorpay, holds the budget in escrow and
 writes the ledger entries, in the same transaction that assigns the job. The
 worker then delivers: files upload straight to storage, images and PDFs get a
 real watermarked derivative, and the client accepts, asks for the one free
@@ -94,14 +93,12 @@ registers the wording with the operators before anything goes out, so the messag
 text is not ours to compose at send time and is deliberately nowhere in this
 repository.
 
-Nothing beyond that: no chat, no ratings — and **money still cannot reach a
+Ratings now work too (see the Ratings section). Nothing beyond that: no chat — and **money still cannot reach a
 worker**. The payout batch assembles and stops: the disbursement step that turns
 a `payouts` row into a bank transfer, writes `payout_paid` to the ledger and
 handles a failure is not built. That is now the single thing standing between
-this and a worker holding the money. **Refunds are wired for Razorpay payments
-only**: the drain skips Cashfree rows, so a cancellation or dispute on a job paid
-through Cashfree writes a `pending` refund that nothing will issue until Cashfree
-refunds exist. Sentry is unwired, and uploads sit in Supabase Storage until R2
+this and a worker holding the money, and with refunds wired it is the last money
+path that ends in a row rather than a transfer. Sentry is unwired, and uploads sit in Supabase Storage until R2
 replaces it.
 
 ---
@@ -222,7 +219,7 @@ than the generator — write them the generator's way.
 | DB + Auth | Supabase (Postgres) | `@supabase/supabase-js`, `@supabase/ssr` |
 | Files | Cloudflare R2 | not wired up |
 | Watermarks | `sharp` (raster) · `pdf-lib` (PDF) | delivery previews, generated server-side |
-| Payments | Cashfree (collection, sandbox) · Razorpay (legacy refunds, KYC) | see docs/cashfree-collection.md; payouts and Cashfree refunds not built |
+| Payments | Razorpay | charge, escrow, refunds and KYC wired; payouts (disbursement) not built |
 | Email | Amazon SES | SESv2 over `fetch`, signed by hand — no SDK |
 | SMS | MSG91 | Flow API over `fetch`; the message text lives on DLT, not here |
 | Errors | Sentry | not wired up |
@@ -247,7 +244,7 @@ src/
 │   ├── (dev)/           development-only screens — /dev/emails, which 404s in
 │   │                    production and reads nothing but the sample payloads
 │   ├── auth/callback/   where the email confirmation link lands
-│   ├── api/             route handlers — webhooks (Cashfree, Razorpay, SES), cron, uploads
+│   ├── api/             route handlers — webhooks (Razorpay, SES), cron, uploads
 │   ├── layout.tsx       root layout
 │   └── globals.css      Tailwind entry + theme tokens
 ├── components/
@@ -265,9 +262,7 @@ src/
 │   │                    disputes · users · payouts · decisions (the four
 │   │                    money-and-account actions 0034 added)
 │   ├── money/           commission.ts (the calculator) · rates.ts (lookup)
-│   ├── payments/        actions · quote · cashfree · cashfree-settle ·
-│   │                    cashfree-signature · checkout-client (current);
-│   │                    razorpay · settle · signature (legacy)
+│   ├── payments/        Razorpay: actions · settle · razorpay · signature · quote
 │   ├── refunds/         money going back: drain (the queue) · absorption (the
 │   │                    gateway cost spec §14 absorbs) · queries · types
 │   ├── payouts/         the twice-weekly cycle: cycle · eligibility · queries · types
@@ -356,7 +351,7 @@ Rules:
 
 ### Schema
 
-42 migrations, 83 tables, RLS on every one. What to know before writing a query:
+43 migrations, 83 tables, RLS on every one. What to know before writing a query:
 
 - **`profiles` is PII and no policy exposes it to another *user*.** What others
   may see lives in `public_profiles` (a trigger-maintained projection),
@@ -757,15 +752,6 @@ Spec §5's other half, and the moment the job stops being a posting.
 
 ## Payment at selection
 
-> **Superseded for new checkouts (2026-09-27).** Collection now goes through
-> Cashfree: `startJobPayment()` reserves the payment and a deterministic order id
-> in one transaction, the browser opens Cashfree's checkout, and
-> `settleCashfreePayment()` verifies the order with Cashfree's API before the
-> same settle-and-assign transaction runs. `/api/webhooks/cashfree` is the
-> backstop. The invariants below still hold; the Razorpay flow shown is what
-> legacy payments went through. Details in
-> [docs/cashfree-collection.md](docs/cashfree-collection.md).
-
 Spec §4, step 5: "client picks one, payment happens here, into escrow." One
 moment, four things that must all happen or none of them.
 
@@ -1157,10 +1143,6 @@ post_delivery    refused: accept, revise, or dispute
 
 Spec §14, and the first direction money moves *out* of the platform account.
 
-> **Razorpay payments only.** `claim_refund_batch()` excludes Cashfree payments
-> so a Cashfree payment id is never sent to Razorpay. A refund owed on a
-> Cashfree-paid job stays `pending` until Cashfree refunds are built.
-
 ```
 request_job_cancellation()  ──┐
 resolve_dispute()           ──┴──→  a `pending` refunds row   (0036, unchanged)
@@ -1446,6 +1428,33 @@ sendFlow()                      MSG91 Flow API, one POST
 - `isSmsConfigured()` wants all three variables or none, because DLT refuses a
   message missing any one of them and two out of three is indistinguishable from
   zero.
+
+## Ratings
+
+Spec §5 and §6, built on 0014's tables by migration `20261207130000`.
+
+```
+submit_job_rating()          the only writer: direction, 14-day window, grace, tags
+reveal_expired_ratings()     the hourly auto-accept cron reveals one-sided ratings
+recompute_profile_ratings()  the weighted score, on every reveal
+```
+
+- **Blind is a policy, not a query.** `ratings are blind until revealed` returns
+  the viewer's own rating always and the other side's only after the reveal, so
+  `lib/ratings/queries.ts` has nothing to remember to hide.
+- **INSERT is revoked from `authenticated`.** A browser-written rating would skip
+  the grace rule and the recompute, for the same reason 0030 revoked delivery.
+- **The score is Bayesian and recency-weighted:** a prior of
+  `rating.prior_mean_x100` (4.50) worth `rating.prior_weight` (5) ratings, and
+  ratings from the last 90 days count double. `worker_profiles.rating` and
+  `worker_category_stats.rating` count only public ratings, while
+  `worker_state.true_rating` counts every one and is admin-only. The shortlist
+  already sorts on the category score.
+- **The grace window:** a sub-3 rating on a worker's first `rating.grace_jobs` (3)
+  completed jobs is stored with `counts_publicly = false` and bumps
+  `worker_state.low_ratings_in_grace`.
+- Not built: the "two sub-3 ratings in the first three jobs triggers review" hold,
+  and mandatory-rating nudges for clients.
 
 ## Money
 
