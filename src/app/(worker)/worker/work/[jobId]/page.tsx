@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { DeliveryAttemptPanel } from "@/components/deliveries/DeliveryAttemptPanel";
 import { DeliveryComposer } from "@/components/deliveries/DeliveryComposer";
 import { EarningSummary } from "@/components/deliveries/EarningSummary";
+import { RatingPanel } from "@/components/ratings/RatingPanel";
 import { Alert } from "@/components/ui/Alert";
 import { requireRole } from "@/lib/auth/session";
 import { autoAcceptWindowLabel } from "@/lib/constants/deliveries";
@@ -13,6 +14,7 @@ import { WORKER_ROUTES } from "@/lib/constants/workers";
 import { loadWorkerJobWork } from "@/lib/deliveries/queries";
 import type { WorkerJobWork } from "@/lib/deliveries/types";
 import { liveDisputeForJob } from "@/lib/disputes/queries";
+import { loadRatingState } from "@/lib/ratings/queries";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatDateShort, formatRemaining } from "@/lib/utils/format";
 import { formatPaiseCompact } from "@/lib/utils/money";
@@ -38,9 +40,10 @@ export default async function WorkerDeliverPage({
 
   const { jobId } = await params;
 
-  const [work, dispute] = await Promise.all([
+  const [work, dispute, rating] = await Promise.all([
     loadWorkerJobWork(supabase, context.user.id, jobId),
     liveDisputeForJob(supabase, jobId),
+    loadRatingState(supabase, jobId, context.user.id),
   ]);
 
   // RLS decided this, not the line below: a job this worker was not assigned
@@ -124,6 +127,9 @@ export default async function WorkerDeliverPage({
       </section>
 
       {work.earning ? <EarningSummary earning={work.earning} /> : null}
+
+      {/* Spec §5: optional for workers, blind both ways. */}
+      {rating?.jobEnded ? <RatingPanel state={rating} /> : null}
 
       {work.canDeliver ? (
         <div className="border-border rounded-xl border p-4">

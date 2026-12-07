@@ -110,6 +110,16 @@ export async function GET(request: Request): Promise<NextResponse> {
     console.log(`[auto-accept] queued ${reminders.queued} review reminder(s)`);
   }
 
+  // Ratings nobody answered are revealed when their window closes, so one
+  // side's silence cannot hide the other's verdict. Hourly is plenty: the
+  // window is fourteen days. A failure here must not fail the sweep above.
+  const { data: revealed, error: revealError } = await admin.rpc("reveal_expired_ratings");
+  if (revealError) {
+    console.error(`[auto-accept] rating reveal failed: ${revealError.message}`);
+  } else if ((revealed ?? 0) > 0) {
+    console.log(`[auto-accept] revealed ratings for ${revealed} profile(s)`);
+  }
+
   // 200 even with failures: the sweep itself ran. A non-2xx would say the run
   // needs retrying, and re-running it will fail on the same rows in the same
   // way — they need a person, not another attempt.
@@ -120,6 +130,7 @@ export async function GET(request: Request): Promise<NextResponse> {
       accepted: accepted.length,
       failed: failed.length,
       remindersQueued: reminders.queued,
+      ratingProfilesRevealed: revealError ? null : (revealed ?? 0),
     },
     { status: 200 },
   );

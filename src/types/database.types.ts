@@ -5503,6 +5503,10 @@ export type Database = {
           suppressed: boolean
         }[]
       }
+      recompute_profile_ratings: {
+        Args: { p_profile_id: string }
+        Returns: undefined
+      }
       record_worker_kyc_destination: {
         Args: {
           p_account_last4?: string
@@ -5569,6 +5573,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      reveal_expired_ratings: { Args: never; Returns: number }
       request_phone_verification: {
         Args: {
           p_mobile: string
@@ -5800,6 +5805,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      submit_job_rating: {
+        Args: {
+          p_comment?: string
+          p_job_id: string
+          p_rater_id: string
+          p_stars: number
+          p_tag_codes?: string[]
+        }
+        Returns: string
       }
       submit_worker_application: {
         Args: { p_worker_id: string }
