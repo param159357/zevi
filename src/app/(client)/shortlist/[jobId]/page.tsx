@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/Alert";
 import { requireRole } from "@/lib/auth/session";
 import { loadCancellationPreview } from "@/lib/cancellations/queries";
 import { JOB_ROUTES } from "@/lib/constants/jobs";
-import { isCashfreeConfigured } from "@/lib/env";
+import { isRazorpayConfigured } from "@/lib/env";
 import { SHORTLIST_PAGE_SIZE, SHORTLIST_PICKED_PARAM } from "@/lib/constants/matching";
 import { PICKABLE_OPT_IN_STATUSES, loadShortlist } from "@/lib/matching/shortlist";
 import type { Shortlist } from "@/lib/matching/types";
@@ -64,7 +64,7 @@ export default async function ShortlistPage({
 
   // Payment is not optional — spec §4 charges at selection — so a deployment
   // without gateway keys says so rather than quietly assigning jobs for free.
-  const canPay = isCashfreeConfigured();
+  const canPay = isRazorpayConfigured();
 
   return (
     <div className="space-y-8">
@@ -110,7 +110,7 @@ export default async function ShortlistPage({
       {open && shortlist.workers.length > 0 && !canPay ? (
         <Alert tone="error">
           Card payments aren&apos;t switched on for this deployment, so nobody can be
-          picked yet. Payment setup is being completed. Please try again later.
+          picked yet. Set the Razorpay keys from <code>.env.example</code> and reload.
         </Alert>
       ) : null}
 

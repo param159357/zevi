@@ -1,15 +1,34 @@
 import type { CommissionBreakdown } from "@/lib/money/commission";
 
+/**
+ * What the browser is handed to open Razorpay Checkout.
+ *
+ * Everything here is either public (the key id, the amount the client is about
+ * to be shown anyway) or theirs (their own name and contact, prefilled so they
+ * are not retyping it into a payment form). No secret, and nothing the
+ * settlement path will believe on the way back: the return trip carries three
+ * ids and a signature, and every amount is re-read server-side.
+ */
 export type CheckoutHandoff = {
+  /** Our `payments.id`. The thread back to the job, the price and the opt-in. */
   paymentId: string;
-  paymentSessionId: string;
+  orderId: string;
+  keyId: string;
   amountPaise: number;
-  mode: "sandbox";
+  currency: string;
+  /** Shown in the Razorpay modal so the client knows what they are paying for. */
+  jobTitle: string;
+  workerName: string;
+  prefill: {
+    name: string | null;
+    email: string | null;
+    contact: string | null;
+  };
 };
+
 export type StartPaymentResult =
   | { ok: true; checkout: CheckoutHandoff }
-  | { ok: true; assignedWorkerId: string }
-  | { ok: false; error: string; paymentId?: string };
+  | { ok: false; error: string };
 
 /**
  * `retryable` separates "your card was declined, try another" from "we have

@@ -1,17 +1,60 @@
 "use server";
 
-// Cashfree checkout. Session ownership and prices are always derived server-side.
+/**
+ * Paying for a hire — spec §4, step 5: "client picks one, payment happens here,
+ * into escrow".
+ *
+ * Two actions, because a card payment is two round trips with a browser in the
+ * middle and the middle is not trusted:
+ *
+ *   startJobPayment()    prices the job, freezes that price, opens a Razorpay
+ *                        order, and hands the browser three ids
+ *   confirmJobPayment()  checks what came back, then hands off to
+ *                        `settleCapturedPayment` — capture, escrow, ledger and
+ *                        assignment, in one transaction
+ *
+ * What the browser is allowed to decide: nothing. It names a payment row and a
+ * Razorpay payment id and offers a signature. The order id is read from our own
+ * row, the amount is recomputed from the job, and the worker comes off the
+ * opt-in the payment was raised against. Every one of those was written before
+ * the client was shown a payment form.
+ *
+ * Every export in this file is a URL the browser can post to, so there are
+ * exactly two, and both start by re-deriving the caller from the session.
+ *
+ * Rules that hold in both:
+ *   * reads that establish *what the client may see* go through the client's
+ *     own Supabase client, so RLS decides. Writes that move money go through
+ *     the service-role client, because `payments`, `escrow_holds`,
+ *     `job_financials` and the `ledger_*` tables have INSERT revoked from
+ *     `authenticated` — that is the policy, not a workaround for one
+ *   * the database has the last word on eligibility. `open_job_payment` takes
+ *     the row lock and re-checks the job, the opt-in and the worker; the checks
+ *     here exist to give a decent sentence before a card is touched
+ */
+
 import { requireRole } from "@/lib/auth/session";
-import { isCashfreeConfigured, getSiteUrl } from "@/lib/env";
+import {
+  ORDER_NOTE_KEYS,
+  ORDER_REUSE_WINDOW_MINUTES,
+  PAYMENT_CURRENCY,
+} from "@/lib/constants/payments";
+import { isRazorpayConfigured, publicEnv, serverEnv } from "@/lib/env";
 import { PICKABLE_OPT_IN_STATUSES } from "@/lib/matching/shortlist";
 import { quoteJob } from "@/lib/payments/quote";
-import { cashfreeOrderId, cashfreePaise, fetchCashfreePayments, getOrCreateCashfreeOrder } from "@/lib/payments/cashfree";
-import { settleCashfreePayment } from "@/lib/payments/cashfree-settle";
+import { createOrder } from "@/lib/payments/razorpay";
+import { describeGatewayError, settleCapturedPayment } from "@/lib/payments/settle";
+import { verifyCheckoutSignature } from "@/lib/payments/signature";
 import type { ConfirmPaymentResult, StartPaymentResult } from "@/lib/payments/types";
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Razorpay ids are `order_…` / `pay_…` and short. Anything else never reaches
+ *  the API — an id is interpolated into a URL path, so it is checked, not
+ *  merely escaped. */
+const GATEWAY_ID_PATTERN = /^[A-Za-z]{3,10}_[A-Za-z0-9]{6,30}$/;
 
 const PAYMENT_UNAVAILABLE =
   "Card payments aren't switched on for this deployment yet, so this job can't be assigned.";
@@ -62,9 +105,9 @@ export async function startJobPayment(input: {
   const context = await requireRole("client");
   const supabase = await createClient();
 
-  if (!isCashfreeConfigured()) {
+  if (!isRazorpayConfigured()) {
     console.error(
-      "[payments] Cashfree sandbox credentials are not set.",
+      "[payments] NEXT_PUBLIC_RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET are not set.",
     );
     return { ok: false, error: PAYMENT_UNAVAILABLE };
   }
@@ -137,13 +180,14 @@ export async function startJobPayment(input: {
   // payment row or the live one this client already has open.
   // Returns one `payments` row, not a set, so there is no `.single()` here —
   // PostgREST hands back the composite directly.
-  const { data: payment, error: openError } = await admin.rpc("open_cashfree_job_payment", {
+  const { data: payment, error: openError } = await admin.rpc("open_job_payment", {
     p_job_id: input.jobId,
     p_opt_in_id: optIn.id,
     p_actor_id: context.user.id,
     p_slab_id: quote.slabId,
     p_tax_rate_id: quote.taxRateId,
     p_price: quote.price,
+    p_reuse_minutes: ORDER_REUSE_WINDOW_MINUTES,
   });
 
   if (openError || !payment) {
@@ -155,51 +199,160 @@ export async function startJobPayment(input: {
     };
   }
 
-  if (payment.provider !== "cashfree" || payment.cashfree_order_id !== cashfreeOrderId(payment.id)) {
-    return { ok: false, error: "An earlier payment needs to be checked before opening checkout." };
+  const workerName = await loadWorkerName(supabase, optIn.worker_id);
+
+  const handoff = {
+    paymentId: payment.id,
+    keyId: publicEnv.razorpayKeyId,
+    amountPaise: payment.amount_paise,
+    currency: PAYMENT_CURRENCY,
+    jobTitle: job.title,
+    workerName,
+    prefill: {
+      name: context.profile.full_name ?? context.profile.display_name,
+      email: context.profile.email,
+      contact: context.profile.mobile,
+    },
+  };
+
+  // A live order from a checkout the client closed. Reopening it is what stops
+  // an abandoned modal turning into a second charge.
+  if (payment.razorpay_order_id) {
+    return { ok: true, checkout: { ...handoff, orderId: payment.razorpay_order_id } };
   }
-  if (!context.profile.mobile) return { ok: false, error: "Verify your mobile number before paying." };
+
+  let order;
   try {
-    const order = await getOrCreateCashfreeOrder({
-      paymentId: payment.id,
+    order = await createOrder({
       amountPaise: payment.amount_paise,
-      customerId: context.user.id,
-      phone: context.profile.mobile,
-      returnUrl: getSiteUrl() + "/payments/return?payment_id=" + payment.id,
+      // The dashboard row points back at the job without a lookup table.
+      receipt: payment.id,
+      notes: {
+        [ORDER_NOTE_KEYS.jobId]: input.jobId,
+        [ORDER_NOTE_KEYS.optInId]: optIn.id,
+        [ORDER_NOTE_KEYS.workerId]: optIn.worker_id,
+      },
     });
-    if (order.order_id !== payment.cashfree_order_id || order.order_currency !== "INR" ||
-        cashfreePaise(order.order_amount) !== payment.amount_paise) {
-      return { ok: false, error: "The payment details could not be verified. Please contact support." };
-    }
-    if (order.order_status === "PAID") {
-      const settled = await settleCashfreePayment(payment.id, context.user.id);
-      return settled.ok ? { ok: true, assignedWorkerId: settled.workerId }
-        : { ok: false, error: settled.error, paymentId: payment.id };
-    }
-    if (order.order_status !== "ACTIVE" || !order.payment_session_id) {
-      return { ok: false, error: "This payment session is closed. Contact support to reconcile it before starting another payment." };
-    }
-    const attempts = await fetchCashfreePayments(order.order_id);
-    if (attempts.some(attempt => ["PENDING", "SUCCESS"].includes(attempt.payment_status))) {
-      const settled = await settleCashfreePayment(payment.id, context.user.id);
-      return settled.ok ? { ok: true, assignedWorkerId: settled.workerId }
-        : { ok: false, error: settled.error, paymentId: payment.id };
-    }
-    return { ok: true, checkout: {
-      paymentId: payment.id, paymentSessionId: order.payment_session_id,
-      mode: "sandbox", amountPaise: payment.amount_paise,
-    } };
   } catch (error) {
-    // Do not fail the reservation: Cashfree may have created the order even if
-    // the response was lost. The next open recovers the same deterministic id.
-    console.error("[cashfree] checkout unavailable", error instanceof Error ? error.message : "unknown");
-    return { ok: false, error: "We couldn't reach the payment provider. Please retry; we'll reuse this payment." };
+    return { ok: false, error: describeGatewayError(error, "createOrder") };
   }
+
+  const { error: attachError } = await admin
+    .from("payments")
+    .update({ razorpay_order_id: order.id })
+    .eq("id", payment.id);
+
+  if (attachError) {
+    // The order exists at Razorpay but we have no way back to it. Nothing has
+    // been charged; failing here is cheaper than a checkout we could not settle.
+    console.error(`[payments] could not attach order ${order.id}: ${attachError.message}`);
+    return { ok: false, error: "We couldn't set that payment up. Try again." };
+  }
+
+  return { ok: true, checkout: { ...handoff, orderId: order.id } };
 }
 
-export async function confirmJobPayment(input: { paymentId: string }): Promise<ConfirmPaymentResult> {
+// ---------------------------------------------------------------------------
+// Settling it
+// ---------------------------------------------------------------------------
+
+/**
+ * What Razorpay Checkout hands back, checked and then acted on.
+ *
+ * The order of the checks is the point. The signature proves this payment id
+ * belongs to *our* order — compared against the id on our own row, not the one
+ * the browser sent, so a valid signature for someone else's order proves
+ * nothing here. Only then is Razorpay asked what the payment actually is.
+ *
+ * Safe to call twice. The `payment.captured` webhook settles the same payment
+ * by the same route, and whichever arrives second finds the work done.
+ */
+export async function confirmJobPayment(input: {
+  paymentId: string;
+  razorpayPaymentId: string;
+  razorpaySignature: string;
+}): Promise<ConfirmPaymentResult> {
   const context = await requireRole("client");
-  if (!isCashfreeConfigured()) return { ok: false, error: PAYMENT_UNAVAILABLE, retryable: false };
-  if (!UUID_PATTERN.test(input.paymentId)) return { ok: false, error: "Invalid payment reference.", retryable: false };
-  return settleCashfreePayment(input.paymentId, context.user.id);
+
+  if (!isRazorpayConfigured()) {
+    return { ok: false, error: PAYMENT_UNAVAILABLE, retryable: false };
+  }
+
+  if (!UUID_PATTERN.test(input.paymentId)) {
+    return { ok: false, error: "That payment doesn't exist.", retryable: false };
+  }
+
+  if (!GATEWAY_ID_PATTERN.test(input.razorpayPaymentId)) {
+    return { ok: false, error: "That payment reference isn't valid.", retryable: false };
+  }
+
+  const admin = createServiceRoleClient();
+
+  const { data: payment, error: readError } = await admin
+    .from("payments")
+    .select("id, job_id, client_id, status, amount_paise, razorpay_order_id")
+    .eq("id", input.paymentId)
+    .maybeSingle();
+
+  if (readError || !payment) {
+    console.error(
+      `[payments] could not read payment ${input.paymentId}: ${readError?.message ?? "no row"}`,
+    );
+    return { ok: false, error: "We couldn't find that payment.", retryable: false };
+  }
+
+  // The service-role read above bypasses RLS, so the ownership check that
+  // `clients read their own payments` would have made is made here instead.
+  if (payment.client_id !== context.user.id) {
+    console.error(
+      `[payments] ${context.user.id} tried to confirm payment ${payment.id}, owned by ${payment.client_id}`,
+    );
+    return { ok: false, error: "That payment isn't yours.", retryable: false };
+  }
+
+  if (!payment.razorpay_order_id) {
+    return { ok: false, error: "That payment was never opened.", retryable: false };
+  }
+
+  if (
+    !verifyCheckoutSignature({
+      orderId: payment.razorpay_order_id,
+      paymentId: input.razorpayPaymentId,
+      signature: input.razorpaySignature,
+      keySecret: serverEnv.razorpayKeySecret,
+    })
+  ) {
+    console.error(`[payments] bad checkout signature on payment ${payment.id}`);
+    return {
+      ok: false,
+      error: "We couldn't verify that payment. Nothing has been charged — try again.",
+      retryable: true,
+    };
+  }
+
+  return settleCapturedPayment({
+    paymentRowId: payment.id,
+    jobId: payment.job_id,
+    orderId: payment.razorpay_order_id,
+    amountPaise: payment.amount_paise,
+    razorpayPaymentId: input.razorpayPaymentId,
+    actorId: context.user.id,
+  });
+}
+
+// ---------------------------------------------------------------------------
+
+/** The name Razorpay's modal shows. `public_profiles.display_name` is a first
+ *  name, not the legal name on an ID — a client never touches `profiles`. */
+async function loadWorkerName(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  workerId: string,
+): Promise<string> {
+  const { data } = await supabase
+    .from("public_profiles")
+    .select("display_name")
+    .eq("profile_id", workerId)
+    .maybeSingle();
+
+  return data?.display_name ?? "the worker";
 }
