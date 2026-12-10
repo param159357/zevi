@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { AppHeader } from "@/components/AppHeader";
+import { WorkspaceShell } from "@/components/WorkspaceShell";
+import { ClientNav } from "@/components/ClientNav";
 import { requireRole } from "@/lib/auth/session";
 
 /**
@@ -11,9 +12,8 @@ export default async function ClientLayout({ children }: { children: ReactNode }
   const context = await requireRole("client");
 
   return (
-    <div className="min-h-screen">
-      <AppHeader name={context.profile.display_name ?? context.profile.full_name} />
-      <main className="mx-auto max-w-4xl px-4 py-10">{children}</main>
-    </div>
+    <WorkspaceShell name={context.profile.display_name ?? context.profile.full_name} label="Client workspace" home="/dashboard" navigation={<ClientNav />}>
+      {children}
+    </WorkspaceShell>
   );
 }

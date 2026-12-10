@@ -3,6 +3,14 @@
 Working notes for Zevi. Read [SPEC.md](SPEC.md) for what the product is and why;
 this file covers how the code is built.
 
+**Payment provider (2026-12-07):** Razorpay, for everything — collection,
+refunds and KYC. A Cashfree sandbox integration was built in September and
+removed in December on the owner's decision; its migration
+(`20260927132703_cashfree_collection`) stays applied because migrations are
+forward-only, so `payments.provider` and the `cashfree_*` columns exist and
+are simply never written. Product direction and the roadmap are in
+[docs/product.md](docs/product.md).
+
 **Status: a job runs end to end, and money can now go back to a client.**
 The app scaffold, Supabase clients, folder structure and the full database schema
 are in place and pushed. Signup and login work end to end for both sides — email
@@ -15,7 +23,7 @@ captions and submit them, and an admin can approve, flag or reject from the
 console queue. An approved worker sees the category-filtered feed, reads a brief
 and opts in with the three short fields. The client reads that list, sorted by
 rating, with each worker's samples beside their three answers, and picks one
-— which charges their card through Razorpay, holds the budget in escrow and
+— which charges them through Razorpay, holds the budget in escrow and
 writes the ledger entries, in the same transaction that assigns the job. The
 worker then delivers: files upload straight to storage, images and PDFs get a
 real watermarked derivative, and the client accepts, asks for the one free
@@ -85,13 +93,13 @@ registers the wording with the operators before anything goes out, so the messag
 text is not ours to compose at send time and is deliberately nowhere in this
 repository.
 
-Nothing beyond that: no chat, no ratings — and **money still cannot reach a
+Ratings now work too (see the Ratings section). Nothing beyond that: no chat — and **money still cannot reach a
 worker**. The payout batch assembles and stops: the disbursement step that turns
 a `payouts` row into a bank transfer, writes `payout_paid` to the ledger and
 handles a failure is not built. That is now the single thing standing between
 this and a worker holding the money, and with refunds wired it is the last money
-path that ends in a row rather than a transfer. Sentry is unwired, and uploads
-sit in Supabase Storage until R2 replaces it.
+path that ends in a row rather than a transfer. Sentry is unwired, and uploads sit in Supabase Storage until R2
+replaces it.
 
 ---
 
@@ -211,7 +219,7 @@ than the generator — write them the generator's way.
 | DB + Auth | Supabase (Postgres) | `@supabase/supabase-js`, `@supabase/ssr` |
 | Files | Cloudflare R2 | not wired up |
 | Watermarks | `sharp` (raster) · `pdf-lib` (PDF) | delivery previews, generated server-side |
-| Payments | Razorpay | charge, escrow and refunds wired; Route transfers need KYC |
+| Payments | Razorpay | charge, escrow, refunds and KYC wired; payouts (disbursement) not built |
 | Email | Amazon SES | SESv2 over `fetch`, signed by hand — no SDK |
 | SMS | MSG91 | Flow API over `fetch`; the message text lives on DLT, not here |
 | Errors | Sentry | not wired up |
@@ -236,7 +244,7 @@ src/
 │   ├── (dev)/           development-only screens — /dev/emails, which 404s in
 │   │                    production and reads nothing but the sample payloads
 │   ├── auth/callback/   where the email confirmation link lands
-│   ├── api/             route handlers — webhooks (Razorpay), cron, uploads
+│   ├── api/             route handlers — webhooks (Razorpay, SES), cron, uploads
 │   ├── layout.tsx       root layout
 │   └── globals.css      Tailwind entry + theme tokens
 ├── components/
@@ -343,7 +351,7 @@ Rules:
 
 ### Schema
 
-40 migrations, 83 tables, RLS on every one. What to know before writing a query:
+43 migrations, 83 tables, RLS on every one. What to know before writing a query:
 
 - **`profiles` is PII and no policy exposes it to another *user*.** What others
   may see lives in `public_profiles` (a trigger-maintained projection),
@@ -454,7 +462,10 @@ Rules:
 - **Posting goes through `publish_job()`** (0022), the same way: it locks the
   row, decides open vs `pending_moderation`, and writes the moderation and
   classification queue rows in the same transaction. Never move a job out of
-  'draft' by hand.
+  'draft' by hand. **There is no maximum budget** (lifted 2026-12-07, migration
+  `20261207120000`): spec §10's ₹5,000 launch cap is gone, and a client's
+  first job above `job.manual_review_above_paise` (₹2,000) going to
+  `pending_moderation` is what guards a large job now.
 - **Only a draft may be incomplete.** 0022 made `title`, `description` and
   `budget_paise` nullable so autosave can store a half-written brief;
   `jobs_publishable` re-imposes every rule the moment the status is anything but
@@ -859,9 +870,9 @@ request_job_revision()  the one free one   job → revision_requested, clock sto
   the free one and the copy points at a case rather than at support.
   `job_revisions.due_at` stays null — the spec sets no revision turnaround, and
   inventing one invents a lateness penalty with it.
-- **Reminders are not built.** Spec §5 wants nudges at 12h/30h and 24h/60h;
-  there is no email provider, so `reminder_1_sent_at` and `reminder_2_sent_at`
-  stay null rather than being stamped for a message nobody sent.
+- **Reminders are built**, swept by the hourly auto-accept cron
+  (`lib/deliveries/reminders.ts`) — see "Reminders are swept, not scheduled"
+  in the Email section.
 - The earning lands `confirmed`, or `on_hold` for a new client's first three
   jobs (spec §6's chargeback window). What moves it from there is the cycle
   below.
@@ -1417,6 +1428,33 @@ sendFlow()                      MSG91 Flow API, one POST
 - `isSmsConfigured()` wants all three variables or none, because DLT refuses a
   message missing any one of them and two out of three is indistinguishable from
   zero.
+
+## Ratings
+
+Spec §5 and §6, built on 0014's tables by migration `20261207130000`.
+
+```
+submit_job_rating()          the only writer: direction, 14-day window, grace, tags
+reveal_expired_ratings()     the hourly auto-accept cron reveals one-sided ratings
+recompute_profile_ratings()  the weighted score, on every reveal
+```
+
+- **Blind is a policy, not a query.** `ratings are blind until revealed` returns
+  the viewer's own rating always and the other side's only after the reveal, so
+  `lib/ratings/queries.ts` has nothing to remember to hide.
+- **INSERT is revoked from `authenticated`.** A browser-written rating would skip
+  the grace rule and the recompute, for the same reason 0030 revoked delivery.
+- **The score is Bayesian and recency-weighted:** a prior of
+  `rating.prior_mean_x100` (4.50) worth `rating.prior_weight` (5) ratings, and
+  ratings from the last 90 days count double. `worker_profiles.rating` and
+  `worker_category_stats.rating` count only public ratings, while
+  `worker_state.true_rating` counts every one and is admin-only. The shortlist
+  already sorts on the category score.
+- **The grace window:** a sub-3 rating on a worker's first `rating.grace_jobs` (3)
+  completed jobs is stored with `counts_publicly = false` and bumps
+  `worker_state.low_ratings_in_grace`.
+- Not built: the "two sub-3 ratings in the first three jobs triggers review" hold,
+  and mandatory-rating nudges for clients.
 
 ## Money
 

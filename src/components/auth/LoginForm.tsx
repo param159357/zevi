@@ -1,26 +1,27 @@
 "use client";
 
-import { useActionState } from "react";
 import Link from "next/link";
 
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { Alert } from "@/components/ui/Alert";
 import { TextField } from "@/components/ui/TextField";
+import { PasswordField } from "./PasswordField";
 import { logIn } from "@/lib/auth/actions";
-import { IDLE_FORM_STATE } from "@/lib/auth/types";
+import { useAuthForm } from "./useAuthForm";
 import { AUTH_ROUTES } from "@/lib/constants/auth";
 
 export function LoginForm({ next }: { next?: string }) {
-  const [state, formAction] = useActionState(logIn, IDLE_FORM_STATE);
+  const { state, formAction, formRef, field } = useAuthForm(logIn);
 
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form ref={formRef} action={formAction} onReset={(event) => event.preventDefault()} className="space-y-4" noValidate>
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
 
       {next ? <input type="hidden" name="next" value={next} /> : null}
 
       <TextField
         name="email"
+        {...field("email")}
         label="Email"
         type="email"
         inputMode="email"
@@ -32,10 +33,10 @@ export function LoginForm({ next }: { next?: string }) {
       />
 
       <div className="space-y-1.5">
-        <TextField
+        <PasswordField
           name="password"
+          {...field("password")}
           label="Password"
-          type="password"
           autoComplete="current-password"
           required
           error={state.fieldErrors?.password}

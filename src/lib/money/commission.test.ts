@@ -330,10 +330,9 @@ describe("the ₹25 floor", () => {
 // ---------------------------------------------------------------------------
 
 describe("the ₹1,500 cap on the top slab", () => {
-  // 8% reaches ₹1,500 at ₹18,750. `job.max_budget_paise` is ₹5,000 today
-  // (spec §10 caps job value for the first three months), so nothing can reach
-  // this yet — the slab row carries the cap, and the calculator must honour it
-  // the day that setting is raised.
+  // 8% reaches ₹1,500 at ₹18,750. Job value has no upper limit (the ₹5,000
+  // launch cap was lifted), so this is a live path: the slab row carries the
+  // cap and the calculator must honour it.
   const CAP_BUDGET_PAISE = 1_875_000;
 
   it("does not bite just below ₹18,750", () => {

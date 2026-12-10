@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 import { WORKER_ROUTES } from "@/lib/constants/workers";
 import type { FeedClient, FeedJob } from "@/lib/matching/types";
@@ -14,14 +15,12 @@ import { formatPaiseCompact } from "@/lib/utils/money";
 export function JobFeed({ jobs }: { jobs: FeedJob[] }) {
   if (jobs.length === 0) {
     return (
-      <p className="text-muted border-border rounded-xl border border-dashed px-4 py-8 text-center text-sm">
-        Nothing open in your categories right now. New jobs land here as they&apos;re posted.
-      </p>
+      <EmptyState title="Your next opportunity is on its way." description="There are no open projects in these categories right now. In the meantime, give your portfolio a little attention." href={WORKER_ROUTES.samples} action="View your portfolio" />
     );
   }
 
   return (
-    <ul className="border-border divide-border divide-y rounded-xl border">
+    <ul className="job-feed">
       {jobs.map((job) => (
         <li key={job.id}>
           <Link

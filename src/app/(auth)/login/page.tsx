@@ -42,8 +42,8 @@ export default async function LoginPage({
 
   return (
     <AuthCard
-      title="Sign in"
-      description="Welcome back."
+      title="Sign in to Zevi"
+      description="One account for hiring and freelancing."
       footer={
         <>
           New here?{" "}

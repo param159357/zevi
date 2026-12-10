@@ -13,7 +13,7 @@ export default async function WorkerSignupPage() {
 
   return (
     <AuthCard
-      title="Create a worker account"
+      title="Apply as a freelancer"
       description="Verify your email and mobile, pick your categories, then add samples for review."
       footer={
         <>
@@ -28,6 +28,7 @@ export default async function WorkerSignupPage() {
       }
     >
       <SignupForm role="worker" />
+      <p className="mt-5 text-sm text-muted">Already a member? <Link href={AUTH_ROUTES.login} className="font-medium underline underline-offset-4">Sign in</Link></p>
     </AuthCard>
   );
 }

@@ -198,7 +198,15 @@ async function signUp(role: AccountRole, formData: FormData): Promise<FormState>
     .limit(1);
 
   if (lookupError) {
-    throw new Error(`Mobile availability check failed: ${lookupError.message}`);
+    // A temporary backend outage must not replace the form with a crash page.
+    // Keep the availability check mandatory; retry before creating an account.
+    console.error("[auth] signup mobile availability check failed", {
+      code: lookupError.code,
+    });
+    return {
+      status: "error",
+      error: "We couldn’t connect to the signup service. Your details are still here. Please try again in a moment.",
+    };
   }
 
   if (existing && existing.length > 0) {

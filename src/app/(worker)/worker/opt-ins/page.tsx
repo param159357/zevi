@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -41,15 +42,7 @@ export default async function WorkerOptInsPage() {
       </div>
 
       {optIns.length === 0 ? (
-        <div className="border-border space-y-3 rounded-xl border border-dashed px-4 py-8 text-center">
-          <p className="text-muted text-sm">You haven&apos;t opted into anything yet.</p>
-          <Link
-            href={WORKER_ROUTES.feed}
-            className="text-foreground inline-block text-sm underline underline-offset-4"
-          >
-            Browse open jobs
-          </Link>
-        </div>
+        <EmptyState title="Find a project that feels like you." description="Your active opt-ins will appear here, so you can keep track of every opportunity in one place." href={WORKER_ROUTES.feed} action="Explore projects" />
       ) : (
         <ul className="border-border divide-border divide-y rounded-xl border">
           {optIns.map((optIn) => (

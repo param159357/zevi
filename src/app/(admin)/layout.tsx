@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { WorkspaceShell } from "@/components/WorkspaceShell";
 
 import { AdminNav } from "@/components/admin/AdminNav";
-import { SignOutButton } from "@/components/auth/SignOutButton";
+
 import { adminCan, requireAnyAdmin } from "@/lib/admin/session";
 import { ADMIN_ROUTES } from "@/lib/constants/workers";
 
@@ -37,33 +37,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     ]);
 
   return (
-    <div className="min-h-screen">
-      <header className="border-border border-b">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
-          <div className="flex items-baseline gap-3">
-            <Link href={ADMIN_ROUTES.home} className="text-lg font-semibold tracking-tight">
-              Zevi
-            </Link>
-            <span className="text-muted text-xs tracking-wide uppercase">Console</span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="text-muted hidden text-sm sm:inline">
-              {context.profile.full_name}
-            </span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-
-      <AdminNav
+    <WorkspaceShell name={context.profile.full_name} label="Admin console" home={ADMIN_ROUTES.home} navigation={<AdminNav
         canReviewWorkers={canReviewWorkers}
         canManagePayouts={canManagePayouts}
         canViewDisputes={canViewDisputes}
         canManageUsers={canManageUsers}
-      />
-
-      <main className="mx-auto max-w-6xl px-4 py-10">{children}</main>
-    </div>
+      />}>
+      {children}
+    </WorkspaceShell>
   );
 }

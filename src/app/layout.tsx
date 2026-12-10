@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Zevi",
-  description: "A marketplace for small digital work.",
+  description: "A marketplace for small digital projects in India, with escrow on every job.",
 };
 
 export default function RootLayout({

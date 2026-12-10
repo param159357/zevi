@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -67,17 +68,7 @@ export default async function WorkerEarningsPage() {
       {canBePaid ? null : <VerificationNotice status={kycStatus} available={kycAvailable} />}
 
       {lines.length === 0 ? (
-        <div className="border-border space-y-3 rounded-xl border border-dashed px-4 py-8 text-center">
-          <p className="text-muted text-sm">
-            Nothing yet. An earning opens the moment a client accepts your delivery.
-          </p>
-          <Link
-            href={WORKER_ROUTES.feed}
-            className="text-foreground inline-block text-sm underline underline-offset-4"
-          >
-            Browse open jobs
-          </Link>
-        </div>
+        <EmptyState title="Your work will add up." description="Accepted deliveries become earnings. This is where you’ll see your balances, fees, and payout progress." href={WORKER_ROUTES.feed} action="Explore projects" />
       ) : (
         <>
           <Balances totals={totals} />

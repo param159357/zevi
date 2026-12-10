@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 
-import { JobList } from "@/components/jobs/JobList";
+import { ProjectBrowser } from "@/components/jobs/ProjectBrowser";
 import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
 import { requireRole } from "@/lib/auth/session";
 import { JOB_ROUTES } from "@/lib/constants/jobs";
 import { loadClientJobs } from "@/lib/jobs/queries";
@@ -42,10 +42,10 @@ export default async function ClientDashboardPage({
         </Alert>
       ) : null}
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="workspace-banner">
         <div className="space-y-2">
           <h1 className="text-2xl font-semibold tracking-tight">
-            {context.profile.display_name ?? context.profile.full_name}
+            Projects
           </h1>
           <p className="text-muted text-sm">
             {jobs.length === 0
@@ -54,14 +54,25 @@ export default async function ClientDashboardPage({
           </p>
         </div>
 
-        <Link href={JOB_ROUTES.post}>
-          <Button fullWidth={false}>Post a job</Button>
+        <Link href={JOB_ROUTES.post} className="action-link">
+          <Icon name="plus" className="size-4" />
+          New project
         </Link>
       </div>
 
+      <section className="space-y-3"><h2 className="sr-only">Overview</h2>
+      <dl className="workspace-stats" aria-label="Recent project overview">
+        {[
+          { label: "In progress", value: jobs.filter(job => ["assigned", "revision_requested"].includes(job.status)).length },
+          { label: "Ready to review", value: jobs.filter(job => job.status === "delivered").length },
+          { label: "Completed", value: jobs.filter(job => job.status === "completed").length },
+          { label: "Saved drafts", value: drafts.length },
+        ].map(stat => <div key={stat.label} className="workspace-stat"><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
+      </dl></section>
+
       <section className="space-y-3">
-        <h2 className="text-sm font-medium">Your jobs</h2>
-        <JobList jobs={jobs} />
+        <h2 className="text-sm font-medium">Your projects</h2>
+        <ProjectBrowser jobs={jobs} />
       </section>
     </div>
   );

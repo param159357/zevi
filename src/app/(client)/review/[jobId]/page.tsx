@@ -6,6 +6,7 @@ import { DeliveryAttemptPanel } from "@/components/deliveries/DeliveryAttemptPan
 import { ReviewActions } from "@/components/deliveries/ReviewActions";
 import { CancelJobForm } from "@/components/jobs/CancelJobForm";
 import { RefundPanel } from "@/components/jobs/RefundPanel";
+import { RatingPanel } from "@/components/ratings/RatingPanel";
 import { Alert } from "@/components/ui/Alert";
 import { requireRole } from "@/lib/auth/session";
 import { loadCancellationPreview } from "@/lib/cancellations/queries";
@@ -15,6 +16,7 @@ import { JOB_ROUTES } from "@/lib/constants/jobs";
 import { loadDeliveryReview } from "@/lib/deliveries/queries";
 import type { DeliveryReview } from "@/lib/deliveries/types";
 import { liveDisputeForJob } from "@/lib/disputes/queries";
+import { loadRatingState } from "@/lib/ratings/queries";
 import { loadJobRefunds } from "@/lib/refunds/queries";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatDateShort, formatRemaining } from "@/lib/utils/format";
@@ -44,11 +46,12 @@ export default async function ReviewPage({
 
   const { jobId } = await params;
 
-  const [review, cancellation, dispute, refunds] = await Promise.all([
+  const [review, cancellation, dispute, refunds, rating] = await Promise.all([
     loadDeliveryReview(supabase, jobId, context.user.id),
     loadCancellationPreview(supabase, jobId, context.user.id),
     liveDisputeForJob(supabase, jobId),
     loadJobRefunds(supabase, jobId),
+    loadRatingState(supabase, jobId, context.user.id),
   ]);
 
   // Someone else's job never came back from the query at all — RLS decided
@@ -89,6 +92,10 @@ export default async function ReviewPage({
       </div>
 
       <StatusNotice review={review} />
+
+      {/* Spec §5: mandatory for clients, so it sits at the top of an ended job
+          rather than under the files. */}
+      {rating?.jobEnded ? <RatingPanel state={rating} /> : null}
 
       {dispute ? (
         <Alert tone="error">

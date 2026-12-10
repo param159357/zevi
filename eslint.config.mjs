@@ -21,6 +21,14 @@ const eslintConfig = [
     ],
   },
   {
+    // Ops scripts run by node directly as CommonJS, where require() is the
+    // only import there is.
+    files: ["scripts/**/*.cjs"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
+  {
     rules: {
       // A Server Action bound to useActionState must accept the previous state
       // whether or not it reads it. Underscore means "required by the shape,

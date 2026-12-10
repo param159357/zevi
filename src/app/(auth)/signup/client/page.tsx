@@ -22,12 +22,13 @@ export default async function ClientSignupPage() {
             href={AUTH_ROUTES.signupWorker}
             className="text-foreground underline underline-offset-4"
           >
-            Sign up as a worker
+            Join as a freelancer
           </Link>
         </>
       }
     >
       <SignupForm role="client" />
+      <p className="mt-5 text-sm text-muted">Already a member? <Link href={AUTH_ROUTES.login} className="font-medium underline underline-offset-4">Sign in</Link></p>
     </AuthCard>
   );
 }

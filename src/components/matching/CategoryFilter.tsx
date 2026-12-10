@@ -46,7 +46,7 @@ export function CategoryFilter({
             }
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-xs transition-colors",
+              "inline-flex min-h-10 items-center rounded-full border px-4 py-2 text-xs transition-colors",
               active
                 ? "border-accent bg-surface-muted text-foreground"
                 : "border-border text-muted hover:bg-surface-muted hover:text-foreground",

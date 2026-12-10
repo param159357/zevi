@@ -16,7 +16,6 @@ import {
   DEFAULT_MAX_UPLOAD_BYTES,
   DESCRIPTION_MAX_LENGTH,
   JOB_ROUTES,
-  MAX_BUDGET_PAISE,
   MIN_BUDGET_PAISE,
   TITLE_MAX_LENGTH,
 } from "@/lib/constants/jobs";
@@ -189,7 +188,7 @@ export function JobPostForm({
   }
 
   const price =
-    budgetPaise !== null && budgetPaise >= MIN_BUDGET_PAISE && budgetPaise <= MAX_BUDGET_PAISE
+    budgetPaise !== null && budgetPaise >= MIN_BUDGET_PAISE
       ? priceJob({ budgetPaise, slabs, taxRateBps })
       : null;
 
@@ -242,7 +241,7 @@ export function JobPostForm({
 
   return (
     <form
-      className="space-y-8"
+      className="job-post-form space-y-8"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -299,7 +298,7 @@ export function JobPostForm({
           prefix="₹"
           inputMode="decimal"
           placeholder="1500"
-          hint={`${formatPaiseCompact(MIN_BUDGET_PAISE)} minimum, ${formatPaiseCompact(MAX_BUDGET_PAISE)} maximum for now.`}
+          hint={`${formatPaiseCompact(MIN_BUDGET_PAISE)} minimum.`}
           value={values.budget}
           error={fieldErrors.budget}
           onChange={(event) => updateBudget(event.target.value)}
