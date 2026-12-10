@@ -309,8 +309,16 @@ open the same one.
 
 - **Client** (capital C, domain) = the person posting and paying for a job.
 - **Client Component** = React `"use client"`. Always write both words.
-- **Worker** = the person doing the job. Never means a Web Worker or Edge
-  Worker; say "Cloudflare Worker" in full if that ever comes up.
+- **Worker** = the person doing the job, **in code only**. Never means a Web
+  Worker or Edge Worker; say "Cloudflare Worker" in full if that ever comes up.
+- **Freelancer** = the same person, **in everything a user reads** (owner
+  decision, 2026-12-10). Screens, emails, errors and URLs say "freelancer"; the
+  routes live under `/freelancer` and `/signup/freelancer`, with permanent
+  redirects from the old `/worker` paths in `next.config.ts`. Tables, columns,
+  enums, the `worker` role and the `worker-samples/` storage prefix keep their
+  names: renaming them would touch the money paths for no user-visible gain.
+- **Never call Zevi a marketplace for "small" work** in user-facing copy
+  (owner decision, 2026-12-10). Projects start at ₹149 with no upper limit.
 
 When ambiguity is possible in code, prefer `clientUser` / `workerUser` over bare
 `client`, which reads as a Supabase client.
@@ -633,10 +641,35 @@ Five modules, and the two that count without linking anywhere say so:
 | Users | `/admin/users` | `manage_users` |
 | Payouts | `/admin/payouts` | `manage_payouts` |
 | KYC review | `/admin/kyc` | `manage_payouts` |
+| Projects | `/admin/projects` | membership (`jobs` is readable on `is_admin()`) |
+| Moderation | `/admin/moderation` | `manage_users` |
+| Transactions | `/admin/finance` | `view_finance` |
+| Audit log | `/admin/audit` | `view_audit_log` |
+| Refunds | `/admin/refunds` | `manage_payouts` |
+| Reports | `/admin/reports` | `resolve_reports` |
+| Categories | `/admin/categories` | `manage_categories` |
+| Analytics | `/admin/analytics` | membership (money figures need `view_finance`) |
+| Settings | `/admin/settings` | `manage_settings` |
+| Team | `/admin/team` | `manage_admins` |
+| Email health | `/admin/email` | `manage_users` |
 
-Expiring jobs and flagged reports are **counted on the home screen and link
-nowhere**, because spec §16 puts a job list and a reports module in V1 and
-neither is built. A number with no door beats a tab that 404s, and beats silence
+Stage 2's writes (migration `20261210100000`) are `retry_failed_refund()`
+(only when Razorpay never accepted the refund; a bank-rejected one is refused,
+because re-submitting posts a second refund), `resolve_report()`,
+`save_category()` (categories are retired, never deleted),
+`update_platform_setting()` (the value must match the row's `value_type`; slabs,
+tax and fees are versioned and not editable there) and `set_console_member()`
+(nobody changes their own access; the last active super admin cannot be
+removed). All share `actor_has_permission()`. The team list and the metrics are
+security-definer reads gated inside on `admin_can()`, because `admin_users` has
+no policies.
+
+Flagged reports link to Reports, expiring jobs link to Projects filtered to
+open, and held jobs (`job_moderation`) are a queue of their own, decided by
+`review_job_moderation()` (migration `20261210090000`): approve moves the job to
+`open` with a fresh open window (filing an "Other" post under a category),
+reject moves it to `rejected` with a spec §13 reason. Both write the job event
+and the audit row in one transaction. A number with no door beats a tab that 404s, and beats silence
 by more — an unread abuse report is the thing this screen exists to stop being
 invisible.
 
@@ -665,9 +698,10 @@ migration adds `is_admin_account(uuid)`, because `admin_users` has RLS on and no
 policies at all: a direct SELECT comes back empty even for a super admin, so the
 user screen would have cheerfully offered to ban a colleague.
 
-**Admin membership is granted out of band.** `admin_users` has RLS on and no
-policies at all, so there is no API path to it — run this in the Supabase SQL
-editor:
+**The first admin is granted out of band.** `admin_users` has RLS on and no
+policies at all. After that, a super admin manages the team from `/admin/team`
+(`set_console_member()`). For the very first account, run this in the Supabase
+SQL editor:
 
 ```sql
 insert into public.admin_users (profile_id, role_id)
@@ -689,7 +723,7 @@ Spec §6's second half, and the first screen an approved worker uses every day.
 - **The feed is filtered by RLS, not by the query.** `approved workers read the
   open feed` (0006) is what limits `jobs` to open rows in a category the worker
   works in; the `.eq`/`.in` in `loadWorkerFeed` are there for `jobs_feed_idx` and
-  for readability. The category tabs are links, so `/worker/jobs` ships no
+  for readability. The category tabs are links, so `/freelancer/jobs` ships no
   route-specific JavaScript at all.
 - **A card's client half comes from `client_profiles` and `public_profiles`.**
   `jobs.client_id` points at `profiles`, so there is no FK to embed along — and

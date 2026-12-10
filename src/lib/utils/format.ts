@@ -127,3 +127,11 @@ export function formatCountdown(iso: string, from: Date = new Date()): string {
 
   return minutes < 0 ? `${amount} overdue` : `${amount} left`;
 }
+
+/**
+ * A party role as a person reads it. The database says `worker`; every screen
+ * says "freelancer" (owner decision, 2026-12-10).
+ */
+export function partyLabel(role: string): string {
+  return role === "worker" ? "freelancer" : role;
+}

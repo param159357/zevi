@@ -92,7 +92,7 @@ export function countsTowardMinimum(sample: WorkerSample): boolean {
   return sample.status !== "rejected";
 }
 
-/** Everything `/worker/samples` needs, in one place, in the order it renders. */
+/** Everything `/freelancer/samples` needs, in one place, in the order it renders. */
 export async function loadSampleWorkspace(
   supabase: ServerSupabaseClient,
   workerId: string,
@@ -108,11 +108,11 @@ export async function loadSampleWorkspace(
   ]);
 
   if (workerError) {
-    throw new Error(`Could not load the worker profile: ${workerError.message}`);
+    throw new Error(`Could not load the freelancer profile: ${workerError.message}`);
   }
   if (!worker) {
     throw new Error(
-      `Signed-in worker ${workerId} has no worker_profiles row. Check ensureRoleRecord.`,
+      `Signed-in freelancer ${workerId} has no worker_profiles row. Check ensureRoleRecord.`,
     );
   }
 

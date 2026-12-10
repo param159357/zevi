@@ -375,7 +375,7 @@ export async function submitWorkerKyc(input: KycSubmission): Promise<KycActionRe
     case "opened":
       break;
     case "not_a_worker":
-      return { ok: false, error: "This account isn't set up as a worker." };
+      return { ok: false, error: "This account isn't set up as a freelancer." };
     case "already_verified":
       return { ok: true, status: "verified", message: "You're already verified." };
     case "blocked":

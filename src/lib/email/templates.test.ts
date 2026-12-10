@@ -137,7 +137,7 @@ describe("money in an email", () => {
     expect(rendered.text).toContain("Total charged: ₹1,594.23");
   });
 
-  it("tells a worker what they receive, not what the job is worth", () => {
+  it("tells a freelancer what they receive, not what the job is worth", () => {
     const rendered = renderTemplate("worker_selected", EMAIL_SAMPLES.worker_selected);
 
     expect(rendered.text).toContain("You receive: ₹1,431.00");
@@ -150,7 +150,7 @@ describe("the auto-accept reminder", () => {
   const rendered = renderTemplate("auto_accept_reminder", EMAIL_SAMPLES.auto_accept_reminder);
 
   it("says what silence costs, which is the only reason it is sent", () => {
-    expect(rendered.text).toContain("accepted for you and the worker is paid");
+    expect(rendered.text).toContain("accepted for you and the freelancer is paid");
     expect(rendered.subject).toContain("12 hours left");
   });
 });

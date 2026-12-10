@@ -62,7 +62,7 @@ export function DisputeDecisionForm({
     return (
       <Alert tone="error">
         Escrow on this job is no longer held, so there is nothing here to divide. A dispute
-        raised after acceptance needs the worker&rsquo;s earning reversed, which is not built —
+        raised after acceptance needs the freelancer&rsquo;s earning reversed, which is not built —
         this one has to be settled by hand.
       </Alert>
     );
@@ -94,7 +94,7 @@ export function DisputeDecisionForm({
           <OutcomeChoice
             value="release"
             label="Release"
-            detail={`All ${formatPaise(budgetPaise)} to the worker.`}
+            detail={`All ${formatPaise(budgetPaise)} to the freelancer.`}
             checked={outcome === "release"}
             onSelect={setOutcome}
           />
@@ -137,13 +137,13 @@ export function DisputeDecisionForm({
             error={state.fieldErrors?.clientPercent}
             hint={
               capPercent >= 100
-                ? "Whole percents. The rest goes to the worker."
+                ? "Whole percents. The rest goes to the freelancer."
                 : `Whole percents, up to ${capPercent}. The rest goes to the worker.`
             }
           />
           <p className="text-muted text-sm">
-            Client {formatPaise(clientShare)} · worker {formatPaise(workerShare)}, before the
-            worker&rsquo;s commission and GST come out of their half.
+            Client {formatPaise(clientShare)} · freelancer {formatPaise(workerShare)}, before the
+            freelancer&rsquo;s commission and GST come out of their half.
           </p>
         </div>
       ) : null}

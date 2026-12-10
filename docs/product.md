@@ -7,9 +7,12 @@ the detailed rulebook; where this file disagrees with it, this file wins.
 
 ## Positioning
 
-**India's fairest marketplace for digital work.** It starts with small jobs —
-a ₹300 deck, a ₹500 reel edit — because that is where the big platforms are
-worst, but there is no upper limit on job size.
+**India's fairest marketplace for digital work, at any size.** Projects start
+at ₹149 and have no upper limit. Owner decision (2026-12-10): never describe
+Zevi as being for "small" work, because it suggests that is all it does. The
+low entry price is a fact we state, not our identity. The launch strategy can
+still start where big platforms are weakest (₹300–₹5,000 jobs) without saying
+so in the product.
 
 ## What the market says (December 2026 research)
 

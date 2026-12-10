@@ -83,7 +83,7 @@ export function RaiseDisputeForm({
             {DECISION_DAYS} days.
           </li>
           <li>
-            There are three possible endings: the money goes to the worker, back to the
+            There are three possible endings: the money goes to the freelancer, back to the
             client, or is split.
           </li>
         </ul>

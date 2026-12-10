@@ -7,14 +7,14 @@ import { requireAdmin } from "@/lib/admin/session";
 import { type DisputeQueueRow, isDisputeOutcome } from "@/lib/admin/types";
 import { ADMIN_ROUTES } from "@/lib/constants/workers";
 import { createClient } from "@/lib/supabase/server";
-import { formatCountdown, formatDate } from "@/lib/utils/format";
+import { formatCountdown, formatDate, partyLabel } from "@/lib/utils/format";
 import { formatPaise } from "@/lib/utils/money";
 import { cn } from "@/lib/utils/cn";
 
 export const metadata: Metadata = { title: "Disputes · Zevi" };
 
 const DECIDED: Record<string, string> = {
-  release: "Released to the worker.",
+  release: "Released to the freelancer.",
   refund: "Refunded to the client, and queued with the gateway.",
   split: "Split, and the client's share is queued with the gateway.",
 };
@@ -100,7 +100,7 @@ function QueueEntry({ row }: { row: DisputeQueueRow }) {
 
         <p className="text-muted text-xs">
           {formatPaise(row.amountPaise)} in dispute · raised by {row.raisedByName} (
-          {row.raisedByRole}) on {formatDate(row.openedAt)} · {row.status.replace(/_/g, " ")}
+          {partyLabel(row.raisedByRole)}) on {formatDate(row.openedAt)} · {row.status.replace(/_/g, " ")}
           {awaitingFirstReply ? (
             <>
               {" "}

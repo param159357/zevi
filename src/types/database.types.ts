@@ -5099,6 +5099,84 @@ export type Database = {
       }
     }
     Functions: {
+      actor_has_permission: {
+        Args: {
+          p_actor_id: string
+          p_permission: Database["public"]["Enums"]["admin_permission"]
+        }
+        Returns: boolean
+      }
+      console_metrics: { Args: { p_days?: number }; Returns: Json }
+      list_console_roles: {
+        Args: never
+        Returns: {
+          code: string
+          description: string
+          is_super: boolean
+          name: string
+          permissions: string[]
+        }[]
+      }
+      list_console_team: {
+        Args: never
+        Returns: {
+          email: string
+          full_name: string
+          granted_at: string
+          is_active: boolean
+          profile_id: string
+          revoked_at: string
+          role_code: string
+          role_name: string
+        }[]
+      }
+      resolve_report: {
+        Args: {
+          p_actor_id: string
+          p_note: string
+          p_outcome: string
+          p_report_id: string
+        }
+        Returns: string
+      }
+      retry_failed_refund: {
+        Args: { p_actor_id: string; p_note: string; p_refund_id: string }
+        Returns: string
+      }
+      save_category: {
+        Args: {
+          p_actor_id: string
+          p_category_id: string | null
+          p_description: string
+          p_name: string
+          p_position: number
+          p_reason: string
+          p_sample_max: number
+          p_sample_min: number
+          p_slug: string
+          p_status: Database["public"]["Enums"]["category_status"]
+        }
+        Returns: string
+      }
+      set_console_member: {
+        Args: {
+          p_active: boolean
+          p_actor_id: string
+          p_email: string
+          p_reason: string
+          p_role_code: string
+        }
+        Returns: string
+      }
+      update_platform_setting: {
+        Args: {
+          p_actor_id: string
+          p_key: string
+          p_reason: string
+          p_value: Json
+        }
+        Returns: string
+      }
       accept_job_delivery: {
         Args: { p_actor_id?: string; p_auto?: boolean; p_delivery_id: string }
         Returns: {
@@ -5626,6 +5704,17 @@ export type Database = {
         }[]
       }
       reveal_expired_ratings: { Args: never; Returns: number }
+      review_job_moderation: {
+        Args: {
+          p_actor_id: string
+          p_category_id?: string
+          p_decision: string
+          p_moderation_id: string
+          p_note: string
+          p_reason?: Database["public"]["Enums"]["moderation_reason"]
+        }
+        Returns: string
+      }
       review_payout_batch: {
         Args: {
           p_admin_id: string

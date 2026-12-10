@@ -91,7 +91,7 @@ export default async function ShortlistPage({
               ? "Uncategorised"
               : shortlist.categoryName,
             shortlist.deadlineAt ? `due ${formatDateShort(shortlist.deadlineAt)}` : null,
-            open ? `${formatCount(shortlist.workers.length, "worker")} opted in` : null,
+            open ? `${formatCount(shortlist.workers.length, "freelancer")} opted in` : null,
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -193,7 +193,7 @@ function StatusNotice({ shortlist }: { shortlist: Shortlist }) {
   }
 
   if (shortlist.status === "pending_moderation") {
-    return <Alert>We&apos;re checking this one over. Workers see it as soon as we&apos;re done.</Alert>;
+    return <Alert>We&apos;re checking this one over. Freelancers see it as soon as we&apos;re done.</Alert>;
   }
 
   if (shortlist.status === "open" && shortlist.categoryId === null) {
@@ -201,7 +201,7 @@ function StatusNotice({ shortlist }: { shortlist: Shortlist }) {
     // category, so this job genuinely cannot be opted into until one is filed.
     return (
       <Alert>
-        We&apos;re still filing this under a category. Workers start seeing it — and
+        We&apos;re still filing this under a category. Freelancers start seeing it — and
         opting in — as soon as that&apos;s done.
       </Alert>
     );
@@ -210,7 +210,7 @@ function StatusNotice({ shortlist }: { shortlist: Shortlist }) {
   if (shortlist.status === "open" && shortlist.workers.length === 0) {
     return (
       <Alert>
-        No one has opted in yet. Workers in this category see it in their feed, and
+        No one has opted in yet. Freelancers in this category see it in their feed, and
         they&apos;ll appear here as they do.
       </Alert>
     );

@@ -183,7 +183,7 @@ async function loadDisplayName(
 // The worker's side
 // ---------------------------------------------------------------------------
 
-/** `/worker/work`: everything this worker has been picked for. */
+/** `/freelancer/work`: everything this worker has been picked for. */
 export async function loadWorkerJobs(
   supabase: ServerSupabaseClient,
   workerId: string,
@@ -242,7 +242,7 @@ export async function loadWorkerJobs(
   });
 }
 
-/** `/worker/work/[jobId]`: the brief, what has been sent, and what is staged. */
+/** `/freelancer/work/[jobId]`: the brief, what has been sent, and what is staged. */
 export async function loadWorkerJobWork(
   supabase: ServerSupabaseClient,
   workerId: string,
@@ -365,7 +365,7 @@ export async function loadDeliveryReview(
   const [deliveries, revisions, workerName] = await Promise.all([
     loadAttempts(supabase, jobId),
     loadRevisions(supabase, jobId),
-    loadDisplayName(supabase, job.assigned_worker_id, "the worker"),
+    loadDisplayName(supabase, job.assigned_worker_id, "the freelancer"),
   ]);
 
   const open = deliveries.find((delivery) => delivery.status === "pending_review");

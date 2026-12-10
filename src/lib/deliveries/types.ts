@@ -85,7 +85,7 @@ export type RevisionRecord = {
 // The two screens
 // ---------------------------------------------------------------------------
 
-/** Everything `/worker/work/[jobId]` renders. */
+/** Everything `/freelancer/work/[jobId]` renders. */
 export type WorkerJobWork = {
   jobId: string;
   title: string;
@@ -115,7 +115,7 @@ export type WorkerJobWork = {
   } | null;
 };
 
-/** A row on `/worker/work`. */
+/** A row on `/freelancer/work`. */
 export type WorkerJobSummary = {
   jobId: string;
   title: string;

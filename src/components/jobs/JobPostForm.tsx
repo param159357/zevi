@@ -261,7 +261,7 @@ export function JobPostForm({
       <TextField
         name="title"
         label="Title"
-        hint="One line a worker can scan in the feed."
+        hint="One line a freelancer can scan in the feed."
         placeholder="12-slide investor deck from an existing draft"
         maxLength={TITLE_MAX_LENGTH}
         value={values.title}

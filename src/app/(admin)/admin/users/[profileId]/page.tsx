@@ -107,7 +107,7 @@ export default async function UserDetailPage({
         ) : null}
 
         {user.worker ? (
-          <Panel title="As a worker">
+          <Panel title="As a freelancer">
             <Row label="Status" value={`${user.worker.status} · ${user.worker.tier}`} />
             <Row
               label="Rating"
@@ -240,7 +240,7 @@ function JobRow({ job }: { job: UserJob }) {
       <div className="min-w-0">
         <p className="truncate text-sm">{job.title}</p>
         <p className="text-muted text-xs">
-          as {job.role} · {job.status.replace(/_/g, " ")} · {formatDate(job.createdAt)}
+          as {job.role === "worker" ? "freelancer" : job.role} · {job.status.replace(/_/g, " ")} · {formatDate(job.createdAt)}
         </p>
       </div>
       <p className="text-muted shrink-0 text-sm tabular-nums">{formatPaise(job.budgetPaise)}</p>

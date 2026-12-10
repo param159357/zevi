@@ -24,6 +24,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 18px 12px 16px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(244 241 233 / 0.2) transparent;
   background: var(--brand-deep);
   color: var(--on-brand);
 }

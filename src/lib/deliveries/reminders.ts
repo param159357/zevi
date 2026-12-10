@@ -126,7 +126,7 @@ export async function sendAutoAcceptReminders(
       payload: {
         jobRef: jobReference(job.id),
         jobTitle: job.title ?? "your job",
-        workerName: displayName.get(delivery.worker_id) ?? "Your worker",
+        workerName: displayName.get(delivery.worker_id) ?? "Your freelancer",
         remainingLabel: formatRemaining(delivery.auto_accept_at, new Date(now)),
         deadlineLabel: formatWhen(delivery.auto_accept_at),
         url: absoluteUrl(JOB_ROUTES.review(job.id)),

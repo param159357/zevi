@@ -89,7 +89,7 @@ export default async function UserSearchPage({
 }
 
 function ResultRow({ row }: { row: UserSearchRow }) {
-  const roles = [row.isClient ? "client" : null, row.isWorker ? "worker" : null]
+  const roles = [row.isClient ? "client" : null, row.isWorker ? "freelancer" : null]
     .filter(Boolean)
     .join(" · ");
 

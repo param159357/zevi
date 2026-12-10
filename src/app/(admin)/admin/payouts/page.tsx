@@ -57,7 +57,7 @@ export default async function PayoutsPage({
       {retried ? (
         <Alert tone="success">
           Returned to the cycle. Those earnings are confirmed again and the next batch will pick
-          them up — if the worker&rsquo;s destination is verified by then.
+          them up — if the freelancer&rsquo;s destination is verified by then.
         </Alert>
       ) : null}
 
@@ -136,7 +136,7 @@ function Money({ snapshot }: { snapshot: FinanceSnapshot }) {
         note="Clients' money held against live jobs."
       />
       <Figure
-        label="Owed to workers"
+        label="Owed to freelancers"
         value={formatPaise(snapshot.workerPayablePaise)}
         note="Released from escrow, not yet paid out."
       />
@@ -148,7 +148,7 @@ function Money({ snapshot }: { snapshot: FinanceSnapshot }) {
       <Figure
         label="Waiting on KYC"
         value={formatPaise(snapshot.blockedOnKycPaise)}
-        note="Ready, but the worker has no verified destination."
+        note="Ready, but the freelancer has no verified destination."
         alarming={snapshot.blockedOnKycPaise > 0}
       />
       <Figure
@@ -204,7 +204,7 @@ function BatchRow({ batch }: { batch: PayoutBatchRow }) {
             Pays {formatDate(batch.scheduledPayAt)} · {batch.status.replace(/_/g, " ")}
           </p>
           <p className="text-muted text-xs">
-            Closed {formatDate(batch.cutoffAt)} · {formatCount(batch.payoutCount, "worker")} ·{" "}
+            Closed {formatDate(batch.cutoffAt)} · {formatCount(batch.payoutCount, "freelancer")} ·{" "}
             {formatCount(batch.itemCount, "earning")}
             {batch.reviewedAt ? ` · reviewed ${formatDate(batch.reviewedAt)}` : ""}
           </p>

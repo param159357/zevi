@@ -387,7 +387,7 @@ export async function findRefundByReference({
  */
 export async function transferForJob(): Promise<never> {
   throw new Error(
-    "Route transfers need worker linked accounts, which need KYC (spec §6). " +
+    "Route transfers need freelancer linked accounts, which need KYC (spec §6). " +
       "Escrow is held on the platform account and recorded in escrow_holds until then.",
   );
 }

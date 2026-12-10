@@ -37,8 +37,8 @@ export default async function ClientDashboardPage({
       {justPosted ? (
         <Alert tone="success">
           {justPosted.status === "pending_moderation"
-            ? "Posted. We're checking this one over first — you'll hear from us shortly, and workers see it as soon as we're done."
-            : "Posted. Workers in this category can see it now, and we'll tell you as soon as someone opts in."}
+            ? "Posted. We're checking this one over first — you'll hear from us shortly, and freelancers see it as soon as we're done."
+            : "Posted. Freelancers in this category can see it now, and we'll tell you as soon as someone opts in."}
         </Alert>
       ) : null}
 

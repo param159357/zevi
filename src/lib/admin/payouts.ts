@@ -185,7 +185,7 @@ export async function loadPayoutBatch(
       (row): PayoutLine => ({
         payoutId: row.id,
         workerId: row.worker_id,
-        workerName: names.get(row.worker_id) ?? "Unnamed worker",
+        workerName: names.get(row.worker_id) ?? "Unnamed freelancer",
         amountPaise: row.amount_paise,
         status: row.status,
         itemCount: row.payout_items?.length ?? 0,
@@ -252,7 +252,7 @@ export async function loadFailedPayouts(
   return rows.map((row) => ({
     payoutId: row.id,
     workerId: row.worker_id,
-    workerName: names.get(row.worker_id) ?? "Unnamed worker",
+    workerName: names.get(row.worker_id) ?? "Unnamed freelancer",
     amountPaise: row.amount_paise,
     attempt: row.attempt,
     failureCode: row.failure_code,
@@ -274,7 +274,7 @@ async function displayNames(
     .select("profile_id, display_name")
     .in("profile_id", unique);
 
-  if (error) throw new Error(`Could not load worker names: ${error.message}`);
+  if (error) throw new Error(`Could not load freelancer names: ${error.message}`);
 
   return new Map((data ?? []).map((row) => [row.profile_id, row.display_name]));
 }

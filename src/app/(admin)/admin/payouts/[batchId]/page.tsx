@@ -81,7 +81,7 @@ export default async function PayoutBatchPage({
         </p>
 
         <p className="text-muted text-sm">
-          {formatCount(batch.payoutCount, "worker")} · {formatCount(batch.itemCount, "earning")}
+          {formatCount(batch.payoutCount, "freelancer")} · {formatCount(batch.itemCount, "earning")}
         </p>
       </div>
 
@@ -100,7 +100,7 @@ export default async function PayoutBatchPage({
 
         {batch.lines.length === 0 ? (
           <p className="text-muted text-sm">
-            This batch is empty. Every worker with mature earnings was skipped for want of a
+            This batch is empty. Every freelancer with mature earnings was skipped for want of a
             verified destination, and their money rolls into the next cycle untouched.
           </p>
         ) : (
@@ -127,7 +127,7 @@ export default async function PayoutBatchPage({
       ) : (
         <Alert tone="info">
           {batch.status === "open"
-            ? "Still being filled — the per-run worker cap was hit and the next run carries on. It can be reviewed once a run closes it."
+            ? "Still being filled — the per-run freelancer cap was hit and the next run carries on. It can be reviewed once a run closes it."
             : `This batch is ${batch.status.replace(/_/g, " ")} and is not open for review.`}
         </Alert>
       )}

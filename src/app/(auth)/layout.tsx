@@ -52,7 +52,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <aside className={styles.panel} aria-label="Why Zevi">
         <div className={styles.panelInner}>
           <p className={styles.panelKicker}>Zevi</p>
-          <h2>A marketplace for small digital projects, with escrow on every job.</h2>
+          <h2>A freelance marketplace for India, with escrow on every project.</h2>
           <ul>
             {POINTS.map((point) => (
               <li key={point.title}>

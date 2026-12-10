@@ -80,7 +80,7 @@ export function CategoryTiles({
           <span className="space-y-0.5">
             <span className="block text-sm font-medium">Something else</span>
             <span className="text-muted block text-xs">
-              We&apos;ll file it under the right category before it goes out to workers.
+              We&apos;ll file it under the right category before it goes out to freelancers.
             </span>
           </span>
         </label>

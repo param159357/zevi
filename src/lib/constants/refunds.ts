@@ -84,7 +84,7 @@ export const REFUND_POLL_MINUTES = 30;
  */
 export const REFUND_REASON_LABELS: Record<string, string> = {
   client_cancellation: "You cancelled the job",
-  worker_abandonment: "The worker did not finish",
+  worker_abandonment: "The freelancer did not finish",
   dispute_refund: "A case was decided in your favour",
   dispute_split: "A case was settled part-way",
   prohibited_work: "The job broke the rules",

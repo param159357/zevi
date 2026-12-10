@@ -707,7 +707,7 @@ export async function saveWorkerCategories(
   );
 
   if (!selected.every((id) => selectable.has(id))) {
-    return { status: "error", error: "One of those categories isn't open to workers." };
+    return { status: "error", error: "One of those categories isn't open to freelancers." };
   }
 
   await ensureRoleRecord("worker", context.user.id);
@@ -742,7 +742,7 @@ export async function saveWorkerCategories(
     .limit(1);
 
   if (applicationError) {
-    throw new Error(`Could not read the worker application: ${applicationError.message}`);
+    throw new Error(`Could not read the freelancer application: ${applicationError.message}`);
   }
 
   if (!application || application.length === 0) {
@@ -751,7 +751,7 @@ export async function saveWorkerCategories(
       .insert({ worker_id: context.user.id, attempt: 1, status: "draft" });
 
     if (draftError) {
-      throw new Error(`Could not open a worker application: ${draftError.message}`);
+      throw new Error(`Could not open a freelancer application: ${draftError.message}`);
     }
   }
 

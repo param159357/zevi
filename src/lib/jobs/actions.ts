@@ -100,7 +100,7 @@ function describeWriteError(error: { code?: string; message: string }): string {
     return "That deadline is longer than this budget allows. Shorten it or raise the budget.";
   }
   if (error.message.includes("locked once a worker is assigned")) {
-    return "This job has a worker on it now, so the brief and the budget are fixed.";
+    return "This job has a freelancer on it now, so the brief and the budget are fixed.";
   }
   return "We couldn't save that. Try again.";
 }
@@ -128,7 +128,7 @@ async function loadEditableJob(
     return {
       error:
         data.status === "assigned" || data.status === "delivered"
-          ? "A worker is on this job, so the brief is fixed now."
+          ? "A freelancer is on this job, so the brief is fixed now."
           : "This job can't be edited any more.",
     };
   }

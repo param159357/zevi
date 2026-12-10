@@ -9,14 +9,7 @@ import { adminCan, requireAdmin } from "@/lib/admin/session";
 import type { DisputeCase, DisputeFile, DisputeParty } from "@/lib/admin/types";
 import { ADMIN_ROUTES } from "@/lib/constants/workers";
 import { createClient } from "@/lib/supabase/server";
-import {
-  formatBytes,
-  formatCount,
-  formatCountdown,
-  formatDate,
-  formatRating,
-  formatTime,
-} from "@/lib/utils/format";
+import { formatBytes, formatCount, formatCountdown, formatDate, formatRating, formatTime, partyLabel } from "@/lib/utils/format";
 import { formatBps, formatPaise } from "@/lib/utils/money";
 
 export const metadata: Metadata = { title: "Dispute · Zevi" };
@@ -66,7 +59,7 @@ export default async function DisputeCasePage({
         <h1 className="text-2xl font-semibold tracking-tight">{detail.jobTitle}</h1>
 
         <p className="text-muted text-sm">
-          {formatPaise(detail.amountPaise)} in dispute · raised by the {detail.raisedByRole} on{" "}
+          {formatPaise(detail.amountPaise)} in dispute · raised by the {partyLabel(detail.raisedByRole)} on{" "}
           {formatDate(detail.openedAt)} · {detail.status.replace(/_/g, " ")}
           {detail.categoryName ? ` · ${detail.categoryName}` : ""}
         </p>
@@ -90,7 +83,7 @@ export default async function DisputeCasePage({
             <Alert tone="error">
               Escrow on this job is already settled, so this case cannot be decided here.
               It was raised inside spec §11&rsquo;s 48 hours after acceptance, which needs the
-              worker&rsquo;s earning reversed — a flow that is not built. Settle it by hand.
+              freelancer&rsquo;s earning reversed — a flow that is not built. Settle it by hand.
             </Alert>
           ) : null}
 
@@ -150,7 +143,7 @@ export default async function DisputeCasePage({
         {detail.files.length === 0 ? (
           <p className="text-muted text-sm">
             Nothing was uploaded on either side — which spec §11 makes an automatic refund when
-            it is the worker who sent nothing.
+            it is the freelancer who sent nothing.
           </p>
         ) : (
           <ul className="divide-border border-border divide-y rounded-lg border">
@@ -172,7 +165,7 @@ export default async function DisputeCasePage({
             {detail.statements.map((statement) => (
               <li key={statement.id} className="border-border rounded-lg border p-3">
                 <p className="text-muted text-xs">
-                  {statement.authorName} ({statement.authorRole}) ·{" "}
+                  {statement.authorName} ({partyLabel(statement.authorRole)}) ·{" "}
                   {formatDate(statement.createdAt)}
                   {statement.isAppeal ? " · appeal" : ""}
                 </p>
@@ -194,7 +187,7 @@ export default async function DisputeCasePage({
             {detail.messages.map((message) => (
               <li key={message.id} className="px-3 py-2">
                 <p className="text-muted text-xs">
-                  {message.senderRole} · {formatDate(message.createdAt)},{" "}
+                  {partyLabel(message.senderRole)} · {formatDate(message.createdAt)},{" "}
                   {formatTime(message.createdAt)}
                   {message.redactionCount > 0
                     ? ` · ${formatCount(message.redactionCount, "redaction")}`
@@ -260,7 +253,7 @@ function PartyCard({ party, fallback }: { party: DisputeParty | null; fallback: 
   return (
     <div className="border-border space-y-1.5 rounded-lg border p-3">
       <p className="text-sm font-medium">
-        {party.displayName} <span className="text-muted font-normal">({party.role})</span>
+        {party.displayName} <span className="text-muted font-normal">({partyLabel(party.role)})</span>
       </p>
 
       <p className="text-muted text-xs">

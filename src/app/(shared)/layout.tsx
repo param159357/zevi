@@ -22,7 +22,7 @@ export default async function SharedLayout({ children }: { children: ReactNode }
   const context = await requireUser();
 
   return (
-    <WorkspaceShell name={context.profile.display_name ?? context.profile.full_name} label="Project workspace" home={context.profile.is_client ? "/dashboard" : "/worker"} navigation={<NavLinks label="Workspace" items={[{ href: context.profile.is_client ? "/dashboard" : "/worker", label: "Back to workspace", icon: "arrow-left", exact: true }]} />}>
+    <WorkspaceShell name={context.profile.display_name ?? context.profile.full_name} label="Project workspace" home={context.profile.is_client ? "/dashboard" : "/freelancer"} navigation={<NavLinks label="Workspace" items={[{ href: context.profile.is_client ? "/dashboard" : "/freelancer", label: "Back to workspace", icon: "arrow-left", exact: true }]} />}>
       {children}
     </WorkspaceShell>
   );

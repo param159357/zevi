@@ -83,7 +83,7 @@ export async function loadRatingState(
   return {
     jobId,
     direction,
-    counterpartName: counterpart?.display_name ?? (isClient ? "your worker" : "your client"),
+    counterpartName: counterpart?.display_name ?? (isClient ? "your freelancer" : "your client"),
     jobEnded: RATEABLE_STATUSES.has(job.status),
     canRate: RATEABLE_STATUSES.has(job.status) && windowOpen && !mineRow,
     windowEndsAt,
