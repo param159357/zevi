@@ -7,7 +7,7 @@
 .landing {
   --max: 1160px;
   --gutter: clamp(20px, 4vw, 40px);
-  background: var(--surface);
+  background: var(--background);
   color: var(--foreground);
   overflow-x: clip;
 }
@@ -98,12 +98,12 @@
 }
 
 .buttonLight {
-  background: #fff;
-  color: var(--primary);
+  background: var(--highlight);
+  color: var(--brand-deeper);
 }
 
 .buttonLight:hover {
-  background: #eef3ef;
+  background: #e4f3c6;
 }
 
 .buttonGhostLight {
@@ -141,7 +141,7 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgb(255 255 255 / 0.88);
+  background: rgb(244 241 233 / 0.86);
   backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--border);
 }
@@ -233,6 +233,8 @@
 /* ---------- Hero ------------------------------------------------------- */
 
 .hero {
+  position: relative;
+  isolation: isolate;
   max-width: var(--max);
   margin: 0 auto;
   padding: clamp(48px, 7vw, 88px) var(--gutter) clamp(56px, 7vw, 96px);
@@ -292,6 +294,17 @@
   width: 16px;
   height: 16px;
   color: var(--accent);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background:
+    radial-gradient(60% 70% at 85% 30%, rgb(31 122 77 / 0.16), transparent 70%),
+    radial-gradient(40% 60% at 10% 90%, rgb(216 182 112 / 0.18), transparent 70%),
+    linear-gradient(180deg, #edf1e6 0%, var(--background) 100%);
 }
 
 /* Product preview */
@@ -517,8 +530,17 @@
 }
 
 .sectionAlt {
-  background: var(--background);
   border-block: 1px solid var(--border);
+}
+
+.tintGreen {
+  background: #e5ecdd;
+  border-color: #d3dec9;
+}
+
+.tintSand {
+  background: #f5e9d0;
+  border-color: #e9d9b6;
 }
 
 .sectionInner {
@@ -561,6 +583,8 @@
 .flow {
   display: flex;
   flex-direction: column;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   padding: clamp(22px, 3vw, 32px);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -751,12 +775,32 @@
   line-height: 1.6;
 }
 
+/* Dark band (protection) */
+
+.darkBand {
+  background: var(--brand-deep);
+  color: var(--on-brand);
+}
+
+.darkBand .kicker {
+  color: var(--highlight);
+}
+
+.darkBand .features p {
+  color: var(--on-brand-muted);
+}
+
+.darkBand .featureIcon {
+  background: rgb(216 236 176 / 0.12);
+  color: var(--highlight);
+}
+
 /* Categories */
 
 .categories {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 0 var(--gutter) clamp(64px, 8vw, 104px);
+  padding: clamp(56px, 7vw, 88px) var(--gutter);
 }
 
 .categories h2 {
@@ -930,9 +974,10 @@
 .cta {
   max-width: calc(var(--max) - 2 * var(--gutter));
   margin: 0 auto clamp(64px, 8vw, 96px);
+  background-image: radial-gradient(50% 120% at 100% 0%, rgb(216 236 176 / 0.18), transparent 60%);
   padding: clamp(40px, 6vw, 64px) var(--gutter);
   border-radius: 16px;
-  background: var(--primary);
+  background-color: var(--brand-deep);
   color: #fff;
   text-align: center;
 }
@@ -956,8 +1001,12 @@
 /* Footer */
 
 .footer {
-  border-top: 1px solid var(--border);
-  background: var(--background);
+  background: var(--brand-deeper);
+  color: var(--on-brand);
+}
+
+.footer :global(a) {
+  color: inherit;
 }
 
 .footerInner {
@@ -969,10 +1018,18 @@
   gap: 32px;
 }
 
+.footerBrand rect {
+  fill: var(--highlight);
+}
+
+.footerBrand path {
+  stroke: var(--brand-deeper);
+}
+
 .footerBrand p {
   margin-top: 14px;
   max-width: 280px;
-  color: var(--muted);
+  color: var(--on-brand-muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -982,18 +1039,18 @@
   flex-direction: column;
   gap: 10px;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--on-brand-muted);
 }
 
 .footerCol h3 {
   margin-bottom: 4px;
-  color: var(--foreground);
+  color: var(--on-brand);
   font-size: 13px;
   font-weight: 600;
 }
 
 .footerCol a:hover {
-  color: var(--foreground);
+  color: #fff;
 }
 
 .footerBottom {
@@ -1003,8 +1060,8 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
+  border-top: 1px solid rgb(244 241 233 / 0.14);
+  color: var(--on-brand-muted);
   font-size: 13px;
 }
 

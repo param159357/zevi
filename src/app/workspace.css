@@ -24,8 +24,16 @@
   flex-direction: column;
   gap: 4px;
   padding: 18px 12px 16px;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  background: var(--brand-deep);
+  color: var(--on-brand);
+}
+
+.workspace-brand rect {
+  fill: var(--highlight);
+}
+
+.workspace-brand path {
+  stroke: var(--brand-deeper);
 }
 
 .workspace-brand {
@@ -34,7 +42,7 @@
 
 .workspace-label {
   margin: 10px 10px 6px;
-  color: var(--muted);
+  color: var(--on-brand-muted);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -54,7 +62,7 @@
   min-height: 36px;
   padding: 7px 10px;
   border-radius: 7px;
-  color: var(--muted);
+  color: var(--on-brand-muted);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
@@ -67,23 +75,23 @@
 }
 
 .workspace-links a:hover {
-  color: var(--foreground);
-  background: var(--surface-muted);
+  color: var(--on-brand);
+  background: rgb(255 255 255 / 0.06);
 }
 
 .workspace-links a[aria-current="page"] {
-  color: var(--foreground);
-  background: var(--accent-soft);
+  color: #fff;
+  background: rgb(216 236 176 / 0.14);
 }
 
 .workspace-links a[aria-current="page"] svg {
-  color: var(--accent);
+  color: var(--highlight);
 }
 
 .workspace-sidebar-foot {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid rgb(244 241 233 / 0.12);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -96,12 +104,12 @@
   padding: 7px 10px;
   border-radius: 7px;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--on-brand-muted);
 }
 
 .workspace-sidebar-foot a:hover {
-  color: var(--foreground);
-  background: var(--surface-muted);
+  color: var(--on-brand);
+  background: rgb(255 255 255 / 0.06);
 }
 
 .workspace-sidebar-foot svg {
@@ -125,7 +133,7 @@
   gap: 16px;
   height: 60px;
   padding: 0 clamp(20px, 3.5vw, 40px);
-  background: rgb(247 247 245 / 0.86);
+  background: rgb(244 241 233 / 0.88);
   backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -148,8 +156,8 @@
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--highlight);
+  color: var(--brand-deeper);
   font-size: 11px;
   font-weight: 600;
 }
@@ -332,11 +340,33 @@
 }
 
 .workspace-stat {
+  position: relative;
+  overflow: hidden;
   padding: 16px 18px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: var(--shadow-sm);
+}
+
+.workspace-stat::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+}
+
+.workspace-stat:nth-child(2)::before {
+  background: #c98a2b;
+}
+
+.workspace-stat:nth-child(3)::before {
+  background: #3f7cbf;
+}
+
+.workspace-stat:nth-child(4)::before {
+  background: #8a6fb5;
 }
 
 .workspace-stat dt {

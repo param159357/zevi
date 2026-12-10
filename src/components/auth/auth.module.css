@@ -4,7 +4,7 @@
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(380px, 44%);
-  background: var(--surface);
+  background: var(--background);
   color: var(--foreground);
 }
 
@@ -187,8 +187,10 @@
   display: flex;
   align-items: center;
   padding: 48px clamp(32px, 5vw, 72px);
-  background: var(--background);
-  border-left: 1px solid var(--border);
+  background:
+    radial-gradient(70% 60% at 100% 0%, rgb(216 236 176 / 0.16), transparent 70%),
+    var(--brand-deep);
+  color: var(--on-brand);
 }
 
 .panelInner {
@@ -196,7 +198,7 @@
 }
 
 .panelKicker {
-  color: var(--accent);
+  color: var(--highlight);
   font-size: 14px;
   font-weight: 500;
 }
@@ -229,9 +231,8 @@
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--accent);
+  background: rgb(216 236 176 / 0.12);
+  color: var(--highlight);
 }
 
 .panel h3 {
@@ -241,7 +242,7 @@
 
 .panel li p {
   margin-top: 3px;
-  color: var(--muted);
+  color: var(--on-brand-muted);
   font-size: 14px;
   line-height: 1.55;
 }

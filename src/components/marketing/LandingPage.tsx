@@ -190,7 +190,7 @@ export function LandingPage() {
         </section>
 
         {/* ------------------------------------------------------ Pricing */}
-        <section id="pricing" className={styles.sectionAlt} aria-labelledby="pricing-heading">
+        <section id="pricing" className={`${styles.sectionAlt} ${styles.tintGreen}`} aria-labelledby="pricing-heading">
           <div className={styles.sectionInner}>
             <div className={styles.pricingGrid}>
               <div className={styles.sectionHeadLeft}>
@@ -253,7 +253,8 @@ export function LandingPage() {
         </section>
 
         {/* --------------------------------------------------- Protection */}
-        <section id="protection" className={styles.section} aria-labelledby="protection-heading">
+        <section id="protection" className={styles.darkBand} aria-labelledby="protection-heading">
+          <div className={styles.sectionInner}>
           <div className={styles.sectionHead}>
             <p className={styles.kicker}>Protection</p>
             <h2 id="protection-heading">Built so both sides can trust a stranger.</h2>
@@ -269,6 +270,7 @@ export function LandingPage() {
               </li>
             ))}
           </ul>
+          </div>
         </section>
 
         {/* --------------------------------------------------- Categories */}
@@ -282,7 +284,7 @@ export function LandingPage() {
         </section>
 
         {/* -------------------------------------------------- Freelancers */}
-        <section id="freelancers" className={styles.sectionAlt} aria-labelledby="freelancers-heading">
+        <section id="freelancers" className={`${styles.sectionAlt} ${styles.tintSand}`} aria-labelledby="freelancers-heading">
           <div className={`${styles.sectionInner} ${styles.split}`}>
             <div className={styles.sectionHeadLeft}>
               <p className={styles.kicker}>For freelancers</p>

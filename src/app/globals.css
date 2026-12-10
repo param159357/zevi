@@ -11,21 +11,27 @@
 
 :root {
   color-scheme: light;
-  --background: #f7f7f5;
+  --background: #f4f1e9;
   --foreground: #17201b;
   --surface: #ffffff;
-  --surface-muted: #f2f3f0;
-  --border: #e3e5e0;
-  --border-strong: #cdd2ca;
-  --muted: #5d6762;
+  --surface-muted: #efebe1;
+  --border: #e3ddcf;
+  --border-strong: #cec6b4;
+  --muted: #5f6259;
   --primary: #1c4532;
   --primary-hover: #143524;
   --primary-foreground: #ffffff;
   --accent: #1f7a4d;
-  --accent-soft: #e7f1eb;
+  --accent-soft: #e2efe6;
   --danger: #b42318;
   --success: #157347;
   --warning: #a15c07;
+  --brand-deep: #163828;
+  --brand-deeper: #102b1f;
+  --on-brand: #f4f1e9;
+  --on-brand-muted: rgb(244 241 233 / 0.68);
+  --highlight: #d8ecb0;
+  --sand: #f8e7c4;
   --shadow-sm: 0 1px 2px rgb(23 32 27 / 0.05);
   --shadow-md: 0 1px 2px rgb(23 32 27 / 0.04), 0 4px 12px rgb(23 32 27 / 0.06);
   --shadow-lg: 0 2px 4px rgb(23 32 27 / 0.04), 0 16px 40px rgb(23 32 27 / 0.10);
@@ -45,6 +51,9 @@
   --color-border-strong: var(--border-strong);
   --color-primary-hover: var(--primary-hover);
   --color-warning: var(--warning);
+  --color-brand-deep: var(--brand-deep);
+  --color-highlight: var(--highlight);
+  --color-sand: var(--sand);
   --color-danger: var(--danger);
   --color-success: var(--success);
   --font-sans: var(--font-geist-sans);
