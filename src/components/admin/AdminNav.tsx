@@ -19,6 +19,10 @@ export function AdminNav({
   canManageUsers,
   canViewFinance,
   canViewAuditLog,
+  canResolveReports,
+  canManageCategories,
+  canManageSettings,
+  canManageAdmins,
 }: {
   canReviewWorkers: boolean;
   canManagePayouts: boolean;
@@ -26,19 +30,30 @@ export function AdminNav({
   canManageUsers: boolean;
   canViewFinance: boolean;
   canViewAuditLog: boolean;
+  canResolveReports: boolean;
+  canManageCategories: boolean;
+  canManageSettings: boolean;
+  canManageAdmins: boolean;
 }) {
   const items: NavItem[] = [
     { href: ADMIN_ROUTES.home, label: "Work queue", icon: "layers", exact: true },
     { href: ADMIN_ROUTES.projects, label: "Projects", icon: "briefcase" },
     ...(canManageUsers ? [{ href: ADMIN_ROUTES.moderation, label: "Moderation", icon: "shield" } as const] : []),
     ...(canViewDisputes ? [{ href: ADMIN_ROUTES.disputes, label: "Disputes", icon: "scale" } as const] : []),
+    ...(canResolveReports ? [{ href: ADMIN_ROUTES.reports, label: "Reports", icon: "alert" } as const] : []),
     ...(canReviewWorkers
       ? [{ href: ADMIN_ROUTES.approvals, label: "Freelancer approvals", icon: "check-circle" } as const]
       : []),
     ...(canManageUsers ? [{ href: ADMIN_ROUTES.users, label: "Users", icon: "users" } as const] : []),
     ...(canManagePayouts ? [{ href: ADMIN_ROUTES.payouts, label: "Payouts", icon: "wallet" } as const] : []),
     ...(canManagePayouts ? [{ href: ADMIN_ROUTES.kyc, label: "KYC review", icon: "id" } as const] : []),
+    ...(canManagePayouts ? [{ href: ADMIN_ROUTES.refunds, label: "Refunds", icon: "arrow-left" } as const] : []),
     ...(canViewFinance ? [{ href: ADMIN_ROUTES.finance, label: "Transactions", icon: "scale" } as const] : []),
+    { href: ADMIN_ROUTES.analytics, label: "Analytics", icon: "layers" },
+    ...(canManageCategories ? [{ href: ADMIN_ROUTES.categories, label: "Categories", icon: "image" } as const] : []),
+    ...(canManageUsers ? [{ href: ADMIN_ROUTES.email, label: "Email health", icon: "inbox" } as const] : []),
+    ...(canManageSettings ? [{ href: ADMIN_ROUTES.settings, label: "Settings", icon: "sparkle-off" } as const] : []),
+    ...(canManageAdmins ? [{ href: ADMIN_ROUTES.team, label: "Team", icon: "users" } as const] : []),
     ...(canViewAuditLog ? [{ href: ADMIN_ROUTES.audit, label: "Audit log", icon: "file" } as const] : []),
   ];
 

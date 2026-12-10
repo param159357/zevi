@@ -132,7 +132,7 @@ export async function loadWorkQueue(
       kind: "reports",
       label: "Flagged reports",
       ...reports,
-      href: null,
+      href: ADMIN_ROUTES.reports,
       emptyNote: "Nothing has been reported.",
     });
   }

@@ -35,7 +35,7 @@ escrow. The low entry price (from ₹149) stays as a fact, not as the identity.
 > Side note: your YC one-liner currently says "Marketplace for small digital
 > jobs in India". Update it to match if you resubmit.
 
-## 3. A complete admin panel 🔄
+## 3. A complete admin panel ✅
 
 Make the console cover everything needed to run the marketplace day to day.
 
@@ -48,8 +48,12 @@ money and activity), Moderation (approve or reject held jobs, needs migration
 payouts) and the Audit log. The work queue now counts held jobs and links
 "jobs about to expire" to Projects.
 
-**Stage 2, still to build:** Refunds, Reports, Categories, Analytics,
-Settings, Team and Email health.
+**Stage 2 built (2026-12-10):** Refunds (failed and in-flight, with a safe
+retry), Reports (open and closed, with outcomes), Categories (add, edit,
+retire, with volume and average price), Analytics (spec §7's six numbers),
+Settings (type-checked edits to platform settings), Team (add, change role,
+remove, with the last super admin protected) and Email health (release a
+suppressed address). Needs migration `20261210100000` applied.
 
 **Missing, to build:**
 

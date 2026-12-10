@@ -645,9 +645,26 @@ Five modules, and the two that count without linking anywhere say so:
 | Moderation | `/admin/moderation` | `manage_users` |
 | Transactions | `/admin/finance` | `view_finance` |
 | Audit log | `/admin/audit` | `view_audit_log` |
+| Refunds | `/admin/refunds` | `manage_payouts` |
+| Reports | `/admin/reports` | `resolve_reports` |
+| Categories | `/admin/categories` | `manage_categories` |
+| Analytics | `/admin/analytics` | membership (money figures need `view_finance`) |
+| Settings | `/admin/settings` | `manage_settings` |
+| Team | `/admin/team` | `manage_admins` |
+| Email health | `/admin/email` | `manage_users` |
 
-Flagged reports are **counted on the home screen and link nowhere**, because
-the reports module is not built yet. Expiring jobs link to Projects filtered to
+Stage 2's writes (migration `20261210100000`) are `retry_failed_refund()`
+(only when Razorpay never accepted the refund; a bank-rejected one is refused,
+because re-submitting posts a second refund), `resolve_report()`,
+`save_category()` (categories are retired, never deleted),
+`update_platform_setting()` (the value must match the row's `value_type`; slabs,
+tax and fees are versioned and not editable there) and `set_console_member()`
+(nobody changes their own access; the last active super admin cannot be
+removed). All share `actor_has_permission()`. The team list and the metrics are
+security-definer reads gated inside on `admin_can()`, because `admin_users` has
+no policies.
+
+Flagged reports link to Reports, expiring jobs link to Projects filtered to
 open, and held jobs (`job_moderation`) are a queue of their own, decided by
 `review_job_moderation()` (migration `20261210090000`): approve moves the job to
 `open` with a fresh open window (filing an "Other" post under a category),
@@ -681,9 +698,10 @@ migration adds `is_admin_account(uuid)`, because `admin_users` has RLS on and no
 policies at all: a direct SELECT comes back empty even for a super admin, so the
 user screen would have cheerfully offered to ban a colleague.
 
-**Admin membership is granted out of band.** `admin_users` has RLS on and no
-policies at all, so there is no API path to it — run this in the Supabase SQL
-editor:
+**The first admin is granted out of band.** `admin_users` has RLS on and no
+policies at all. After that, a super admin manages the team from `/admin/team`
+(`set_console_member()`). For the very first account, run this in the Supabase
+SQL editor:
 
 ```sql
 insert into public.admin_users (profile_id, role_id)

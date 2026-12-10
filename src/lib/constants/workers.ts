@@ -117,4 +117,11 @@ export const ADMIN_ROUTES = {
   moderation: "/admin/moderation",
   finance: "/admin/finance",
   audit: "/admin/audit",
+  refunds: "/admin/refunds",
+  reports: "/admin/reports",
+  categories: "/admin/categories",
+  analytics: "/admin/analytics",
+  settings: "/admin/settings",
+  team: "/admin/team",
+  email: "/admin/email",
 } as const;
