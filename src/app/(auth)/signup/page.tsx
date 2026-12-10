@@ -7,19 +7,20 @@ import { RoleChooser, type RoleOption } from "@/components/auth/RoleChooser";
 import { destinationFor, getAuthContext } from "@/lib/auth/session";
 import { AUTH_ROUTES } from "@/lib/constants/auth";
 import styles from "@/components/auth/auth.module.css";
+import { Icon } from "@/components/ui/Icon";
 
 export const metadata: Metadata = { title: "Join Zevi" };
 
 const OPTIONS: Array<RoleOption & { href: string }> = [
   {
     role: "client",
-    title: "I’m here to hire",
+    title: "I want to hire",
     blurb: "Post a job, pick from a shortlist, pay only once you've chosen someone.",
     href: AUTH_ROUTES.signupClient,
   },
   {
     role: "worker",
-    title: "I’m here to freelance",
+    title: "I want to work as a freelancer",
     blurb: "Show your samples, get approved, take jobs in up to three categories.",
     href: AUTH_ROUTES.signupWorker,
   },
@@ -38,11 +39,11 @@ export default async function SignupPage() {
 
   return (
     <AuthCard
-      title={signedInWithoutRole ? "One thing left" : "Make your next move."}
+      title={signedInWithoutRole ? "One more step" : "Create your account"}
       description={
         signedInWithoutRole
           ? "Your email and mobile are verified. How do you want to use Zevi?"
-          : "Good work starts with a connection. Choose how you’d like to get started."
+          : "Choose how you want to use Zevi. You can do both later with the same account."
       }
       footer={
         signedInWithoutRole ? undefined : (
@@ -65,9 +66,14 @@ export default async function SignupPage() {
               href={option.href}
               className={styles.role}
             >
-              <span className={styles.roleIcon} aria-hidden="true">{option.role === "client" ? "↗" : "✳"}</span>
-              <div><strong>{option.title}</strong><p>{option.blurb}</p></div>
-              <span aria-hidden="true">→</span>
+              <span className={styles.roleIcon} aria-hidden="true">
+                <Icon name={option.role === "client" ? "briefcase" : "image"} />
+              </span>
+              <div>
+                <strong>{option.title}</strong>
+                <p>{option.blurb}</p>
+              </div>
+              <Icon name="arrow-right" className={styles.roleArrow} />
             </Link>
           ))}
         </div>

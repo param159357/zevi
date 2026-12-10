@@ -13,7 +13,7 @@ export default async function ClientSignupPage() {
 
   return (
     <AuthCard
-      title="Bring your ideas to life."
+      title="Create a client account"
       description="Posting a job is free. You only pay when you pick someone."
       footer={
         <>

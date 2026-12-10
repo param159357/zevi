@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { Logo } from "@/components/brand/Logo";
 import { SUPPORT_EMAIL } from "@/lib/constants/email";
 
 /**
@@ -30,10 +31,8 @@ export function LegalPage({
 }) {
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
-      <Link href="/" className="text-muted hover:text-foreground text-xs underline underline-offset-4">
-        ← Zevi
-      </Link>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">{title}</h1>
+      <Logo />
+      <h1 className="mt-10 text-3xl font-semibold tracking-tight">{title}</h1>
       <p className="text-muted mt-2 text-sm">Last updated {updated}</p>
 
       {LEGAL_REVIEW_PENDING ? (

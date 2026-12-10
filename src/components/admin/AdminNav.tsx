@@ -1,15 +1,9 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-
+import { NavLinks, type NavItem } from "@/components/NavLinks";
 import { ADMIN_ROUTES } from "@/lib/constants/workers";
-
 
 /**
  * The console's modules (spec §7).
  *
- * A Client Component only because marking the current one needs the pathname.
  * *Which* tabs exist at all is decided on the server, by the layout, from the
  * account's permissions: a queue whose page would 404 is not shown, so the nav
  * never offers a door that does not open.
@@ -29,41 +23,18 @@ export function AdminNav({
   canViewDisputes: boolean;
   canManageUsers: boolean;
 }) {
-  const pathname = usePathname();
+  const items: NavItem[] = [
+    { href: ADMIN_ROUTES.home, label: "Work queue", icon: "layers", exact: true },
+    ...(canViewDisputes ? [{ href: ADMIN_ROUTES.disputes, label: "Disputes", icon: "scale" } as const] : []),
+    ...(canReviewWorkers
+      ? [{ href: ADMIN_ROUTES.approvals, label: "Freelancer approvals", icon: "check-circle" } as const]
+      : []),
+    ...(canManageUsers ? [{ href: ADMIN_ROUTES.users, label: "Users", icon: "users" } as const] : []),
+    ...(canManagePayouts ? [{ href: ADMIN_ROUTES.payouts, label: "Payouts", icon: "wallet" } as const] : []),
+    ...(canManagePayouts ? [{ href: ADMIN_ROUTES.kyc, label: "KYC review", icon: "id" } as const] : []),
+  ];
 
-  const links = [
-    { href: ADMIN_ROUTES.home, label: "Work queue", exact: true },
-    canViewDisputes ? { href: ADMIN_ROUTES.disputes, label: "Disputes", exact: false } : null,
-    canReviewWorkers
-      ? { href: ADMIN_ROUTES.approvals, label: "Worker approvals", exact: false }
-      : null,
-    canManageUsers ? { href: ADMIN_ROUTES.users, label: "Users", exact: false } : null,
-    canManagePayouts ? { href: ADMIN_ROUTES.payouts, label: "Payouts", exact: false } : null,
-    canManagePayouts ? { href: ADMIN_ROUTES.kyc, label: "KYC review", exact: false } : null,
-  ].flatMap((link) => (link ? [link] : []));
+  if (items.length < 2) return null;
 
-  if (links.length < 2) return null;
-
-  return (
-    <nav aria-label="Console" >
-      <ul className="workspace-links">
-        {links.map((link) => {
-          // Home would match every path under /admin if it were a prefix test.
-          const active = link.exact ? pathname === link.href : pathname.startsWith(link.href);
-
-          return (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-
-              >
-                {link.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  return <NavLinks items={items} label="Console" />;
 }

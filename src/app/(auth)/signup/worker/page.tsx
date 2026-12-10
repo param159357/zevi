@@ -13,7 +13,7 @@ export default async function WorkerSignupPage() {
 
   return (
     <AuthCard
-      title="Do work that’s you."
+      title="Apply as a freelancer"
       description="Verify your email and mobile, pick your categories, then add samples for review."
       footer={
         <>

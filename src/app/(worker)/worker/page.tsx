@@ -88,9 +88,8 @@ export default async function WorkerHomePage() {
     <div className="space-y-8">
       <div className="workspace-banner">
         <div className="w-full space-y-2">
-        <p className="workspace-eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
         <h1 className="text-2xl font-semibold tracking-tight">
-          Welcome, {context.profile.display_name ?? context.profile.full_name}
+          {approved ? `Welcome back, ${context.profile.display_name ?? context.profile.full_name}` : "Set up your freelancer profile"}
         </h1>
         <p className="text-muted text-sm">
           {approved
@@ -101,7 +100,7 @@ export default async function WorkerHomePage() {
         </p>
         {!approved ? <progress className="workspace-progress" value={steps.length - remaining} max={steps.length} aria-label="Profile setup completed" /> : null}
         </div>
-        {approved ? <Link className="action-link" href={WORKER_ROUTES.feed}>Find a project ↗</Link> : null}
+        {approved ? <Link className="action-link" href={WORKER_ROUTES.feed}>Browse projects</Link> : null}
       </div>
 
       <dl className="workspace-stats" aria-label="Portfolio overview">

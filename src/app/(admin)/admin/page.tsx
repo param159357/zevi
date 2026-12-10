@@ -54,7 +54,6 @@ export default async function AdminHomePage() {
   return (
     <div className="space-y-8">
       <div className="workspace-banner"><div className="space-y-2">
-        <p className="workspace-eyebrow">KEEP GOOD WORK MOVING</p>
         <h1 className="text-2xl font-semibold tracking-tight">Work queue</h1>
         <p className="text-muted text-sm">
           {queues.length === 0

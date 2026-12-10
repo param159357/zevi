@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { WorkspaceShell } from "@/components/WorkspaceShell";
-import Link from "next/link";
+import { NavLinks } from "@/components/NavLinks";
 import { requireUser } from "@/lib/auth/session";
 
 /**
@@ -22,7 +22,7 @@ export default async function SharedLayout({ children }: { children: ReactNode }
   const context = await requireUser();
 
   return (
-    <WorkspaceShell name={context.profile.display_name ?? context.profile.full_name} label="Project workspace" home={context.profile.is_client ? "/dashboard" : "/worker"} navigation={<nav aria-label="Workspace"><ul className="workspace-links"><li><Link href={context.profile.is_client ? "/dashboard" : "/worker"}>Back to workspace</Link></li></ul></nav>}>
+    <WorkspaceShell name={context.profile.display_name ?? context.profile.full_name} label="Project workspace" home={context.profile.is_client ? "/dashboard" : "/worker"} navigation={<NavLinks label="Workspace" items={[{ href: context.profile.is_client ? "/dashboard" : "/worker", label: "Back to workspace", icon: "arrow-left", exact: true }]} />}>
       {children}
     </WorkspaceShell>
   );

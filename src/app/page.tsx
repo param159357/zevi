@@ -4,8 +4,8 @@ import { LandingPage } from "@/components/marketing/LandingPage";
 import { AUTH_ROUTES } from "@/lib/constants/auth";
 
 export const metadata: Metadata = {
-  title: "Zevi — Good people. Great work.",
-  description: "Bring your next idea to life with independent talent. Discover creative skills, find work that fits, and build something great together on Zevi.",
+  title: "Zevi — Hire freelancers for small digital projects",
+  description: "Post a slide deck, poster, reel edit or any small digital project. Reviewed freelancers opt in, you choose one, and your payment stays in escrow until you approve the work.",
 };
 
 export default async function Home({

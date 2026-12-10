@@ -1,10 +1,19 @@
 import Link from "next/link";
+
+import { Logo } from "@/components/brand/Logo";
+
 export default function NotFound() {
-  return <main className="mx-auto flex min-h-[75vh] max-w-lg flex-col items-center justify-center px-6 py-16 text-center">
-    <Link href="/" className="workspace-brand">✳︎ zevi.</Link>
-    <p className="text-muted mt-14 text-xs tracking-widest">404 · PAGE NOT FOUND</p>
-    <h1 className="mt-4 text-4xl font-semibold tracking-tight">A little off course.</h1>
-    <p className="text-muted mt-4 mb-8 text-sm leading-relaxed">This page may have moved, or you may not have access to it. Let’s get you back to familiar ground.</p>
-    <Link href="/" className="action-link">Back to home ↗</Link>
-  </main>;
+  return (
+    <main className="mx-auto flex min-h-[80vh] max-w-md flex-col items-center justify-center px-6 py-16 text-center">
+      <Logo />
+      <p className="text-muted mt-12 text-sm font-medium">Error 404</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight">Page not found</h1>
+      <p className="text-muted mt-3 mb-8 text-sm leading-relaxed">
+        The page may have moved, or you may not have access to it.
+      </p>
+      <Link href="/" className="action-link">
+        Go to the homepage
+      </Link>
+    </main>
+  );
 }

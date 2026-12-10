@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 
 import { ProjectBrowser } from "@/components/jobs/ProjectBrowser";
@@ -43,9 +44,8 @@ export default async function ClientDashboardPage({
 
       <div className="workspace-banner">
         <div className="space-y-2">
-          <p className="workspace-eyebrow">YOUR IDEAS, IN GOOD HANDS</p>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Welcome back, {context.profile.display_name ?? context.profile.full_name}.
+            Projects
           </h1>
           <p className="text-muted text-sm">
             {jobs.length === 0
@@ -55,12 +55,12 @@ export default async function ClientDashboardPage({
         </div>
 
         <Link href={JOB_ROUTES.post} className="action-link">
-          Post a project <span aria-hidden="true">↗</span>
+          <Icon name="plus" className="size-4" />
+          New project
         </Link>
       </div>
 
-      <section className="space-y-3"><h2 className="font-medium">Recent project activity</h2>
-      <p className="text-muted text-xs">A snapshot of your {jobs.length} most recently updated projects.</p>
+      <section className="space-y-3"><h2 className="sr-only">Overview</h2>
       <dl className="workspace-stats" aria-label="Recent project overview">
         {[
           { label: "In progress", value: jobs.filter(job => ["assigned", "revision_requested"].includes(job.status)).length },
