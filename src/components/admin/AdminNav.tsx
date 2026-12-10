@@ -17,14 +17,20 @@ export function AdminNav({
   canManagePayouts,
   canViewDisputes,
   canManageUsers,
+  canViewFinance,
+  canViewAuditLog,
 }: {
   canReviewWorkers: boolean;
   canManagePayouts: boolean;
   canViewDisputes: boolean;
   canManageUsers: boolean;
+  canViewFinance: boolean;
+  canViewAuditLog: boolean;
 }) {
   const items: NavItem[] = [
     { href: ADMIN_ROUTES.home, label: "Work queue", icon: "layers", exact: true },
+    { href: ADMIN_ROUTES.projects, label: "Projects", icon: "briefcase" },
+    ...(canManageUsers ? [{ href: ADMIN_ROUTES.moderation, label: "Moderation", icon: "shield" } as const] : []),
     ...(canViewDisputes ? [{ href: ADMIN_ROUTES.disputes, label: "Disputes", icon: "scale" } as const] : []),
     ...(canReviewWorkers
       ? [{ href: ADMIN_ROUTES.approvals, label: "Freelancer approvals", icon: "check-circle" } as const]
@@ -32,9 +38,9 @@ export function AdminNav({
     ...(canManageUsers ? [{ href: ADMIN_ROUTES.users, label: "Users", icon: "users" } as const] : []),
     ...(canManagePayouts ? [{ href: ADMIN_ROUTES.payouts, label: "Payouts", icon: "wallet" } as const] : []),
     ...(canManagePayouts ? [{ href: ADMIN_ROUTES.kyc, label: "KYC review", icon: "id" } as const] : []),
+    ...(canViewFinance ? [{ href: ADMIN_ROUTES.finance, label: "Transactions", icon: "scale" } as const] : []),
+    ...(canViewAuditLog ? [{ href: ADMIN_ROUTES.audit, label: "Audit log", icon: "file" } as const] : []),
   ];
-
-  if (items.length < 2) return null;
 
   return <NavLinks items={items} label="Console" />;
 }

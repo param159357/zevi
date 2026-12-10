@@ -641,10 +641,18 @@ Five modules, and the two that count without linking anywhere say so:
 | Users | `/admin/users` | `manage_users` |
 | Payouts | `/admin/payouts` | `manage_payouts` |
 | KYC review | `/admin/kyc` | `manage_payouts` |
+| Projects | `/admin/projects` | membership (`jobs` is readable on `is_admin()`) |
+| Moderation | `/admin/moderation` | `manage_users` |
+| Transactions | `/admin/finance` | `view_finance` |
+| Audit log | `/admin/audit` | `view_audit_log` |
 
-Expiring jobs and flagged reports are **counted on the home screen and link
-nowhere**, because spec §16 puts a job list and a reports module in V1 and
-neither is built. A number with no door beats a tab that 404s, and beats silence
+Flagged reports are **counted on the home screen and link nowhere**, because
+the reports module is not built yet. Expiring jobs link to Projects filtered to
+open, and held jobs (`job_moderation`) are a queue of their own, decided by
+`review_job_moderation()` (migration `20261210090000`): approve moves the job to
+`open` with a fresh open window (filing an "Other" post under a category),
+reject moves it to `rejected` with a spec §13 reason. Both write the job event
+and the audit row in one transaction. A number with no door beats a tab that 404s, and beats silence
 by more — an unread abuse report is the thing this screen exists to stop being
 invisible.
 

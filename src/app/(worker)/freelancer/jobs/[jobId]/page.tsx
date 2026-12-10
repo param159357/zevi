@@ -110,7 +110,7 @@ export default async function WorkerJobPage({
       <p className="text-muted text-xs">
         {brief.optInCount === 0
           ? "No one has opted in yet."
-          : `${formatCount(brief.optInCount, "worker")} already opted in.`}
+          : `${formatCount(brief.optInCount, "freelancer")} already opted in.`}
       </p>
 
       {panel}

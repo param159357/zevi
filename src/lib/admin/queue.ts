@@ -66,7 +66,8 @@ export async function loadWorkQueue(
   const nowIso = now.toISOString();
   const expiryHorizon = new Date(now.getTime() + EXPIRY_WINDOW_HOURS * 3_600_000).toISOString();
 
-  const [disputes, approvals, expiring, failedPayouts, reports] = await Promise.all([
+  const [moderation, disputes, approvals, expiring, failedPayouts, reports] = await Promise.all([
+    permissions.manageUsers ? countModeration(supabase, now) : null,
     permissions.viewDisputes ? countDisputes(supabase, nowIso) : null,
     permissions.reviewWorkers ? countApprovals(supabase, nowIso) : null,
     permissions.manageUsers ? countExpiringJobs(supabase, nowIso, expiryHorizon) : null,
@@ -75,6 +76,16 @@ export async function loadWorkQueue(
   ]);
 
   const summaries: QueueSummary[] = [];
+
+  if (moderation) {
+    summaries.push({
+      kind: "moderation",
+      label: "Jobs waiting for review",
+      ...moderation,
+      href: ADMIN_ROUTES.moderation,
+      emptyNote: "No held job is waiting.",
+    });
+  }
 
   if (disputes) {
     summaries.push({
@@ -101,10 +112,7 @@ export async function loadWorkQueue(
       kind: "expiring_jobs",
       label: "Jobs about to expire",
       ...expiring,
-      // Spec §16 lists a job list in V1 and it is not built, so this line counts
-      // and does not pretend to link anywhere. A number with no door is more
-      // honest than a door that 404s.
-      href: null,
+      href: `${ADMIN_ROUTES.projects}?status=open`,
       emptyNote: `No open job expires in the next ${EXPIRY_WINDOW_HOURS} hours.`,
     });
   }
@@ -235,6 +243,40 @@ async function countExpiringJobs(
  * looking at a banner until someone acts — so there is no separate overdue
  * count here, and `nextDueAt` is when it broke rather than when it is due.
  */
+/** Held jobs (0022's moderation rows). A client is waiting on each one, so a
+ *  row older than a day counts as overdue — the same SLA as freelancer approvals. */
+async function countModeration(supabase: ServerSupabaseClient, now: Date): Promise<Tally> {
+  const dayAgo = new Date(now.getTime() - 24 * 3_600_000).toISOString();
+  const [{ count, error }, { count: overdue, error: overdueError }, { data: oldest }] = await Promise.all([
+    supabase
+      .from("job_moderation")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["pending", "escalated"]),
+    supabase
+      .from("job_moderation")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["pending", "escalated"])
+      .lt("created_at", dayAgo),
+    supabase
+      .from("job_moderation")
+      .select("created_at")
+      .in("status", ["pending", "escalated"])
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+
+  if (error || overdueError) {
+    throw new Error(`Could not count held jobs: ${(error ?? overdueError)?.message}`);
+  }
+
+  const nextDueAt = oldest
+    ? new Date(new Date(oldest.created_at).getTime() + 24 * 3_600_000).toISOString()
+    : null;
+
+  return { count: count ?? 0, overdue: overdue ?? 0, nextDueAt };
+}
+
 async function countFailedPayouts(supabase: ServerSupabaseClient): Promise<Tally> {
   const [{ count, error }, { data: oldest }] = await Promise.all([
     supabase.from("payouts").select("id", { count: "exact", head: true }).eq("status", "failed"),

@@ -112,4 +112,9 @@ export const ADMIN_ROUTES = {
   user: (profileId: string) => `/admin/users/${profileId}`,
   payouts: "/admin/payouts",
   payoutBatch: (batchId: string) => `/admin/payouts/${batchId}`,
+  projects: "/admin/projects",
+  project: (jobId: string) => `/admin/projects/${jobId}`,
+  moderation: "/admin/moderation",
+  finance: "/admin/finance",
+  audit: "/admin/audit",
 } as const;

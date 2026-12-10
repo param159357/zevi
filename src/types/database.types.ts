@@ -5626,6 +5626,17 @@ export type Database = {
         }[]
       }
       reveal_expired_ratings: { Args: never; Returns: number }
+      review_job_moderation: {
+        Args: {
+          p_actor_id: string
+          p_category_id?: string
+          p_decision: string
+          p_moderation_id: string
+          p_note: string
+          p_reason?: Database["public"]["Enums"]["moderation_reason"]
+        }
+        Returns: string
+      }
       review_payout_batch: {
         Args: {
           p_admin_id: string

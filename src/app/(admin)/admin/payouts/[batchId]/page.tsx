@@ -81,7 +81,7 @@ export default async function PayoutBatchPage({
         </p>
 
         <p className="text-muted text-sm">
-          {formatCount(batch.payoutCount, "worker")} · {formatCount(batch.itemCount, "earning")}
+          {formatCount(batch.payoutCount, "freelancer")} · {formatCount(batch.itemCount, "earning")}
         </p>
       </div>
 

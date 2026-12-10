@@ -86,6 +86,7 @@ export const IDLE_REVIEW_STATE: ReviewFormState = { status: "idle" };
  * place they are seen together.
  */
 export const QUEUE_KINDS = [
+  "moderation",
   "disputes",
   "approvals",
   "expiring_jobs",

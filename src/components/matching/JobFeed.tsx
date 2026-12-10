@@ -54,7 +54,7 @@ export function JobFeed({ jobs }: { jobs: FeedJob[] }) {
                 <span className="text-muted">
                   {job.optInCount === 0
                     ? "No one has opted in yet"
-                    : `${formatCount(job.optInCount, "worker")} already opted in`}
+                    : `${formatCount(job.optInCount, "freelancer")} already opted in`}
                 </span>
               )}
             </p>

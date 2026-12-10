@@ -204,7 +204,7 @@ function BatchRow({ batch }: { batch: PayoutBatchRow }) {
             Pays {formatDate(batch.scheduledPayAt)} · {batch.status.replace(/_/g, " ")}
           </p>
           <p className="text-muted text-xs">
-            Closed {formatDate(batch.cutoffAt)} · {formatCount(batch.payoutCount, "worker")} ·{" "}
+            Closed {formatDate(batch.cutoffAt)} · {formatCount(batch.payoutCount, "freelancer")} ·{" "}
             {formatCount(batch.itemCount, "earning")}
             {batch.reviewedAt ? ` · reviewed ${formatDate(batch.reviewedAt)}` : ""}
           </p>

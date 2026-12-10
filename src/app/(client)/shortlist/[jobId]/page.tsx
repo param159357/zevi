@@ -91,7 +91,7 @@ export default async function ShortlistPage({
               ? "Uncategorised"
               : shortlist.categoryName,
             shortlist.deadlineAt ? `due ${formatDateShort(shortlist.deadlineAt)}` : null,
-            open ? `${formatCount(shortlist.workers.length, "worker")} opted in` : null,
+            open ? `${formatCount(shortlist.workers.length, "freelancer")} opted in` : null,
           ]
             .filter(Boolean)
             .join(" · ")}

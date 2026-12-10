@@ -28,12 +28,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   // What this account may open. A queue they cannot act on is not a tab — the
   // page would 404 and the nav would have been the thing that lied.
-  const [canReviewWorkers, canManagePayouts, canViewDisputes, canManageUsers] =
+  const [canReviewWorkers, canManagePayouts, canViewDisputes, canManageUsers, canViewFinance, canViewAuditLog] =
     await Promise.all([
       adminCan("review_workers"),
       adminCan("manage_payouts"),
       adminCan("view_disputes"),
       adminCan("manage_users"),
+      adminCan("view_finance"),
+      adminCan("view_audit_log"),
     ]);
 
   return (
@@ -42,6 +44,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         canManagePayouts={canManagePayouts}
         canViewDisputes={canViewDisputes}
         canManageUsers={canManageUsers}
+        canViewFinance={canViewFinance}
+        canViewAuditLog={canViewAuditLog}
       />}>
       {children}
     </WorkspaceShell>
