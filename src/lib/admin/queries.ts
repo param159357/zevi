@@ -72,7 +72,7 @@ export async function loadApprovalQueue(
         .neq("status", "rejected"),
     ]);
 
-  if (linkError) throw new Error(`Could not load worker categories: ${linkError.message}`);
+  if (linkError) throw new Error(`Could not load freelancer categories: ${linkError.message}`);
   if (sampleError) throw new Error(`Could not count samples: ${sampleError.message}`);
 
   const categoryNames = new Map<string, { name: string; position: number }[]>();
@@ -92,7 +92,7 @@ export async function loadApprovalQueue(
   return rows.map((row) => ({
     applicationId: row.id,
     workerId: row.worker_id,
-    workerName: row.worker_profiles?.profiles?.full_name ?? "Unnamed worker",
+    workerName: row.worker_profiles?.profiles?.full_name ?? "Unnamed freelancer",
     attempt: row.attempt,
     submittedAt: row.submitted_at,
     slaDueAt: row.sla_due_at,
@@ -140,7 +140,7 @@ export async function loadApplicationForReview(
         .order("position"),
     ]);
 
-  if (linkError) throw new Error(`Could not load worker categories: ${linkError.message}`);
+  if (linkError) throw new Error(`Could not load freelancer categories: ${linkError.message}`);
   if (sampleError) throw new Error(`Could not load samples: ${sampleError.message}`);
 
   const rows = (samples ?? []).flatMap((sample) =>
@@ -182,7 +182,7 @@ export async function loadApplicationForReview(
   return {
     applicationId: application.id,
     workerId: application.worker_id,
-    workerName: worker.profiles?.full_name ?? "Unnamed worker",
+    workerName: worker.profiles?.full_name ?? "Unnamed freelancer",
     workerEmail: worker.profiles?.email ?? "",
     workerStatus: worker.status,
     memberSince: worker.created_at,
@@ -270,7 +270,7 @@ export async function loadKycQueue(
     );
 
   if (identityError) {
-    throw new Error(`Could not load worker names: ${identityError.message}`);
+    throw new Error(`Could not load freelancer names: ${identityError.message}`);
   }
 
   const names = new Map((identities ?? []).map((row) => [row.profile_id, row.display_name]));
@@ -288,7 +288,7 @@ export async function loadKycQueue(
 
     return {
       workerId: row.worker_id,
-      displayName: names.get(row.worker_id) ?? "Unnamed worker",
+      displayName: names.get(row.worker_id) ?? "Unnamed freelancer",
       legalName: row.legal_name,
       status: row.status,
       attempts: row.attempts,

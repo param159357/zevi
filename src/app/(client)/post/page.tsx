@@ -27,7 +27,7 @@ export default async function PostJobPage() {
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Post a job</h1>
         <p className="text-muted text-sm">
-          Free to post. Workers in your category opt in, you pick one, and you pay
+          Free to post. Freelancers in your category opt in, you pick one, and you pay
           then — not now.
         </p>
       </div>

@@ -43,14 +43,14 @@ export function FeeBreakdown({
       <p className="text-muted text-xs">
         {note ?? (
           <>
-            Nothing is charged now. Payment happens when you pick a worker, and it&apos;s
+            Nothing is charged now. Payment happens when you pick a freelancer, and it&apos;s
             held until you accept the work.
           </>
         )}
       </p>
 
       <p className="text-muted text-xs">
-        The worker receives {formatPaise(price.workerNetPaise)} — their own{" "}
+        The freelancer receives {formatPaise(price.workerNetPaise)} — their own{" "}
         {formatBps(price.workerBps)} share and GST come out of the budget.
         {price.floorApplied
           ? ` At this budget our fee sits at its ${formatPaiseCompact(price.commissionPaise)} minimum, split between you both.`

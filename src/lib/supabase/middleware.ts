@@ -18,7 +18,7 @@ import type { Database } from "@/types/database.types";
  */
 const SIGNED_IN_ONLY = [
   "/dashboard",
-  "/worker",
+  "/freelancer",
   "/admin",
   AUTH_ROUTES.verifyMobile,
   AUTH_ROUTES.workerCategories,

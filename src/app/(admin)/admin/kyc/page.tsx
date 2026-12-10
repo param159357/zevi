@@ -56,7 +56,7 @@ export default async function KycQueuePage({
         <h1 className="text-2xl font-semibold tracking-tight">KYC review</h1>
         <p className="text-muted text-sm">
           {queue.length === 0
-            ? "Nothing waiting. Workers appear here after three failed attempts, on a duplicate PAN, or when a penny drop doesn't come back."
+            ? "Nothing waiting. Freelancers appear here after three failed attempts, on a duplicate PAN, or when a penny drop doesn't come back."
             : `${queue.length} waiting, oldest first.`}
         </p>
       </div>

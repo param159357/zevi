@@ -68,7 +68,7 @@ export type OptInCapacity = {
   atCap: boolean;
 };
 
-/** Everything `/worker/jobs` renders. */
+/** Everything `/freelancer/jobs` renders. */
 export type WorkerFeed = {
   workerStatus: WorkerStatus;
   categories: FeedCategory[];
@@ -81,7 +81,7 @@ export type WorkerFeed = {
   dwellSeconds: number;
 };
 
-/** A row on `/worker/opt-ins`. */
+/** A row on `/freelancer/opt-ins`. */
 export type ActiveOptIn = {
   id: string;
   status: OptInStatus;

@@ -48,14 +48,14 @@ export default async function EditJobPage({
         </h1>
         <p className="text-muted text-sm">
           {isLive
-            ? "Changes reach every worker who hasn't opted in yet. Once you pick someone, the brief and the budget are fixed."
+            ? "Changes reach every freelancer who hasn't opted in yet. Once you pick someone, the brief and the budget are fixed."
             : "Nobody can see this until you post it."}
         </p>
       </div>
 
       {loaded.job.status === "pending_moderation" ? (
         <Alert tone="info">
-          We&apos;re looking this one over before it goes out to workers. You can
+          We&apos;re looking this one over before it goes out to freelancers. You can
           still change it while we do.
         </Alert>
       ) : null}

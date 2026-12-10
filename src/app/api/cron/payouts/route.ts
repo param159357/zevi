@@ -119,7 +119,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   // `build_payout_batch` in migration 0031.
   if (summary.workers_skipped > 0) {
     console.warn(
-      `[payouts] ${summary.workers_skipped} worker(s) holding ${summary.skipped_paise} paise ` +
+      `[payouts] ${summary.workers_skipped} freelancer(s) holding ${summary.skipped_paise} paise ` +
         `have no verified payout destination and were rolled into the next cycle`,
     );
   }

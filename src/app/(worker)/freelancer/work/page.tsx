@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Your work · Zevi" };
  * Jobs this worker was picked for — spec §6's "Delivery", the screen between
  * being selected and being paid.
  *
- * Separate from `/worker/jobs`, which is the feed: one is what they could take
+ * Separate from `/freelancer/jobs`, which is the feed: one is what they could take
  * and the other is what they have. A worker with a deadline tomorrow should not
  * have to find it inside a list of things they might opt into.
  */

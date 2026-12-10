@@ -175,7 +175,7 @@ describe("SPEC §8 worked examples", () => {
         expect(breakdown.clientTotalPaise).toBe(example.clientPaysPaise);
       });
 
-      it(`pays the worker ${example.workerGetsPaise} paise`, () => {
+      it(`pays the freelancer ${example.workerGetsPaise} paise`, () => {
         expect(breakdown.workerNetPaise).toBe(example.workerGetsPaise);
       });
 
@@ -236,15 +236,15 @@ describe("the ₹149 job, line by line", () => {
     );
   });
 
-  it("charges the worker ₹11.54 — 6/13 of the ₹25 floor", () => {
+  it("charges the freelancer ₹11.54 — 6/13 of the ₹25 floor", () => {
     expect(breakdown.workerCommissionPaise).toBe(1_154);
   });
 
-  it("adds ₹2.08 of GST on the worker's commission", () => {
+  it("adds ₹2.08 of GST on the freelancer's commission", () => {
     expect(breakdown.workerTaxPaise).toBe(208);
   });
 
-  it("leaves the worker ₹135.38", () => {
+  it("leaves the freelancer ₹135.38", () => {
     expect(breakdown.workerNetPaise).toBe(13_538);
     expect(breakdown.workerNetPaise).toBe(
       breakdown.budgetPaise - breakdown.workerCommissionPaise - breakdown.workerTaxPaise,
@@ -281,7 +281,7 @@ describe("the ₹25 floor", () => {
     expect(breakdown.clientCommissionPaise).toBeGreaterThan(breakdown.workerCommissionPaise);
   });
 
-  it("splits to exactly ₹25 — the remainder goes to the worker, not to rounding", () => {
+  it("splits to exactly ₹25 — the remainder goes to the freelancer, not to rounding", () => {
     const breakdown = price(14_900);
 
     expect(breakdown.clientCommissionPaise + breakdown.workerCommissionPaise).toBe(2_500);
@@ -386,7 +386,7 @@ describe("slab boundaries", () => {
     expect(priceJob({ budgetPaise: 14_899, slabs: SLABS, taxRateBps: GST_BPS })).toBeNull();
   });
 
-  it("charges the client more than the worker at every slab", () => {
+  it("charges the client more than the freelancer at every slab", () => {
     // Spec §8: "Client always pays the higher share — workers are the scarce side."
     for (const slab of SLABS) {
       expect(slab.client_bps).toBeGreaterThan(slab.worker_bps);
@@ -420,7 +420,7 @@ describe("invariants across the whole budget range", () => {
     }
   });
 
-  it("adds the client's share and deducts the worker's", () => {
+  it("adds the client's share and deducts the freelancer's", () => {
     for (const budgetPaise of BUDGETS) {
       const b = price(budgetPaise);
       expect(b.clientTotalPaise).toBe(
@@ -443,7 +443,7 @@ describe("invariants across the whole budget range", () => {
     }
   });
 
-  it("reconciles: what the client pays, less what the worker gets, is fee plus GST", () => {
+  it("reconciles: what the client pays, less what the freelancer gets, is fee plus GST", () => {
     for (const budgetPaise of BUDGETS) {
       const b = price(budgetPaise);
       expect(b.clientTotalPaise - b.workerNetPaise).toBe(b.commissionPaise + b.taxPaise);

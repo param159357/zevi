@@ -61,7 +61,7 @@ export function parseRevisionReason(input: string): ParseResult<string> {
     return {
       ok: false,
       fieldErrors: {
-        reason: "Say what needs changing — the worker only gets one go at this.",
+        reason: "Say what needs changing — the freelancer only gets one go at this.",
       },
     };
   }

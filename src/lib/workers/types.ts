@@ -50,7 +50,7 @@ export type WorkerApplication = {
   resubmitAfter: string | null;
 };
 
-/** Everything `/worker/samples` renders. */
+/** Everything `/freelancer/samples` renders. */
 export type SampleWorkspace = {
   workerStatus: WorkerStatus;
   application: WorkerApplication | null;

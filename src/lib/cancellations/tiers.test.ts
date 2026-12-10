@@ -69,7 +69,7 @@ describe("elapsed is measured from assignment, not from posting", () => {
     ).toBeNull();
   });
 
-  it("reads the fraction of the worker's own window", () => {
+  it("reads the fraction of the freelancer's own window", () => {
     expect(elapsedBps(ASSIGNED_JOB, day(0))).toBe(0);
     expect(elapsedBps(ASSIGNED_JOB, day(3))).toBe(3_000);
     expect(elapsedBps(ASSIGNED_JOB, day(5))).toBe(5_000);
@@ -106,7 +106,7 @@ describe("elapsed is measured from assignment, not from posting", () => {
   });
 });
 
-describe("spec §5 row 1 — no worker assigned yet: full, instant, no fee", () => {
+describe("spec §5 row 1 — no freelancer assigned yet: full, instant, no fee", () => {
   const unassigned: JobTiming = {
     assignedAt: null,
     deadlineAt: DEADLINE,
@@ -137,7 +137,7 @@ describe("spec §5 row 2 — ≤30% elapsed: full, minus ₹15", () => {
     expect(cancellationTier(ASSIGNED_JOB, day(3))).toBe("early");
   });
 
-  it("returns the whole budget less ₹15, and pays the worker nothing", () => {
+  it("returns the whole budget less ₹15, and pays the freelancer nothing", () => {
     const quote = quoteCancellation({ budgetPaise: BUDGET, timing: ASSIGNED_JOB, now: day(2) });
 
     expect(quote.kind).toBe("immediate");
@@ -152,14 +152,14 @@ describe("spec §5 row 2 — ≤30% elapsed: full, minus ₹15", () => {
   });
 });
 
-describe("spec §5 row 3 — 31–50% elapsed: 80% client / 20% worker, minus ₹15", () => {
+describe("spec §5 row 3 — 31–50% elapsed: 80% client / 20% freelancer, minus ₹15", () => {
   it("starts once 30% is past and runs to half, boundary included", () => {
     expect(cancellationTier(ASSIGNED_JOB, new Date(day(3).getTime() + ONE_BPS_MS))).toBe("mid");
     expect(cancellationTier(ASSIGNED_JOB, day(4))).toBe("mid");
     expect(cancellationTier(ASSIGNED_JOB, day(5))).toBe("mid");
   });
 
-  it("pays the worker 20% and returns the rest less ₹15", () => {
+  it("pays the freelancer 20% and returns the rest less ₹15", () => {
     const quote = quoteCancellation({ budgetPaise: BUDGET, timing: ASSIGNED_JOB, now: day(4) });
 
     expect(quote.kind).toBe("immediate");
@@ -229,7 +229,7 @@ describe("the rounding rules exist so nobody is owed a negative number", () => {
     expect(quote.clientRefundPaise).toBe(13_400); // ₹134
   });
 
-  it("floors the worker's share so the remainder falls to the client", () => {
+  it("floors the freelancer's share so the remainder falls to the client", () => {
     // 20% of ₹149 is ₹29.80 — 2980 paise exactly, so pick a budget that does
     // not divide: ₹149.99 would not be postable, so use ₹1,234.57.
     const quote = quoteCancellation({

@@ -242,7 +242,7 @@ export async function disputeEligibility(
     jobTitle: job.title?.trim() || "Untitled job",
     viewerRole,
     otherPartyName:
-      otherName ?? (viewerRole === "client" ? "the worker" : "the client"),
+      otherName ?? (viewerRole === "client" ? "the freelancer" : "the client"),
     existingDisputeId: existing?.disputeId ?? null,
   };
 

@@ -32,7 +32,7 @@ const STATUS_LABELS: Record<WorkerSample["status"], string> = {
  * One category's samples: 3 minimum, 6 maximum, a one-line caption each, and
  * the explicit "did you make this alone?" confirmation (spec §6).
  *
- * The list is not held in state. Every action revalidates `/worker/samples`, so
+ * The list is not held in state. Every action revalidates `/freelancer/samples`, so
  * the server re-renders it — which also means the counts, the readiness of the
  * submit button and the ceiling all come from the database rather than from
  * whatever this component believed a moment ago.
@@ -105,7 +105,7 @@ export function CategorySamples({
         .upload(storageKey, file, { contentType: file.type, upsert: false });
 
       if (uploadError) {
-        console.error("[workers] sample upload failed", uploadError);
+        console.error("[freelancers] sample upload failed", uploadError);
         setError(`${file.name} didn't upload. Try again.`);
         return;
       }

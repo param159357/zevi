@@ -85,20 +85,20 @@ export function reverseImageSearchUrl(signedUrl: string): string {
 }
 
 export const WORKER_ROUTES = {
-  home: "/worker",
-  samples: "/worker/samples",
-  feed: "/worker/jobs",
-  job: (jobId: string) => `/worker/jobs/${jobId}`,
-  optIns: "/worker/opt-ins",
-  /** Jobs they were picked for. `/worker/jobs` is the feed — what they could
+  home: "/freelancer",
+  samples: "/freelancer/samples",
+  feed: "/freelancer/jobs",
+  job: (jobId: string) => `/freelancer/jobs/${jobId}`,
+  optIns: "/freelancer/opt-ins",
+  /** Jobs they were picked for. `/freelancer/jobs` is the feed — what they could
    *  take — and this is what they have. Two different screens about two
    *  different things, so two segments. */
-  work: "/worker/work",
-  deliver: (jobId: string) => `/worker/work/${jobId}`,
-  earnings: "/worker/earnings",
+  work: "/freelancer/work",
+  deliver: (jobId: string) => `/freelancer/work/${jobId}`,
+  earnings: "/freelancer/earnings",
   /** Spec §6 puts KYC before the first payout, not at signup, so it sits under
    *  earnings rather than in the onboarding checklist. */
-  kyc: "/worker/kyc",
+  kyc: "/freelancer/kyc",
 } as const;
 
 export const ADMIN_ROUTES = {

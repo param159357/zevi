@@ -97,7 +97,7 @@ export const EMAIL_SAMPLES: { [Id in EmailTemplateId]: EmailPayload<Id> } = {
     budgetPaise: 149_900,
     netPaise: 143_100,
     deadlineLabel: "Fri, 21 Aug at 6:00 pm",
-    url: `${SITE}/worker/work/${JOB_REF}`,
+    url: `${SITE}/freelancer/work/${JOB_REF}`,
   },
 
   revision_requested: {
@@ -106,19 +106,19 @@ export const EMAIL_SAMPLES: { [Id in EmailTemplateId]: EmailPayload<Id> } = {
     clientName: "Ravi",
     reason:
       "Slides 4 and 7 use the old logo, and the pricing table doesn't match the brief — ₹499 should be ₹449. Everything else is spot on.",
-    url: `${SITE}/worker/work/${JOB_REF}`,
+    url: `${SITE}/freelancer/work/${JOB_REF}`,
   },
 
   application_approved: {
     categoriesLabel: "Presentation design, Social media graphics and Logo design",
-    url: `${SITE}/worker/jobs`,
+    url: `${SITE}/freelancer/jobs`,
   },
 
   application_rejected: {
     reason:
       "Two of the six samples are stock templates with the placeholder text still in them. We need work you made yourself, finished.",
     resubmitLabel: "Sat, 22 Aug at 9:00 am",
-    url: `${SITE}/worker/samples`,
+    url: `${SITE}/freelancer/samples`,
   },
 
   payout_sent: {
@@ -126,7 +126,7 @@ export const EMAIL_SAMPLES: { [Id in EmailTemplateId]: EmailPayload<Id> } = {
     jobCount: 4,
     destinationLabel: "HDFC Bank ••••4471",
     referenceLabel: "ZEVI-PAY-20260821-0117",
-    url: `${SITE}/worker/earnings`,
+    url: `${SITE}/freelancer/earnings`,
   },
 
   penalty_notice: {
@@ -135,7 +135,7 @@ export const EMAIL_SAMPLES: { [Id in EmailTemplateId]: EmailPayload<Id> } = {
     detail:
       "Your delivery for this job arrived after the deadline, which spec §6 treats as a late delivery. Your rating for this category has been adjusted.",
     amountPaise: null,
-    url: `${SITE}/worker/earnings`,
+    url: `${SITE}/freelancer/earnings`,
   },
 
   // The one sample with no job in it, because this email has no job in it.

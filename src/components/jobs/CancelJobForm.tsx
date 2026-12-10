@@ -105,7 +105,7 @@ export function CancelJobForm({
         hint={
           quote.kind === "assessed"
             ? "More than half the deadline has gone, so a person reads this. It is your statement in the case — say what happened."
-            : "Kept on the record, and the worker is told. A line is enough."
+            : "Kept on the record, and the freelancer is told. A line is enough."
         }
         rows={4}
         value={reason}
@@ -173,7 +173,7 @@ function Summary({
     return (
       <>
         {formatPaise(quote.clientRefundPaise)} comes back to you;{" "}
-        {workerName ?? "the worker"} keeps {formatPaise(quote.workerCompensationPaise)}.
+        {workerName ?? "the freelancer"} keeps {formatPaise(quote.workerCompensationPaise)}.
       </>
     );
   }
@@ -205,7 +205,7 @@ function Breakdown({
         <p className="text-muted text-sm">
           {formatBps(quote.elapsedBps)} of the deadline has gone, which is past the point
           where the refund is automatic. This opens a case: the money freezes, {""}
-          {workerName ?? "the worker"} gives their side, and one of us decides within five
+          {workerName ?? "the freelancer"} gives their side, and one of us decides within five
           days.
         </p>
         <p className="text-muted text-sm">
@@ -221,7 +221,7 @@ function Breakdown({
       <Row label="Back to you" value={formatPaise(quote.clientRefundPaise)} strong />
       {quote.workerCompensationPaise > 0 ? (
         <Row
-          label={`${workerName ?? "The worker"} keeps`}
+          label={`${workerName ?? "The freelancer"} keeps`}
           value={formatPaise(quote.workerCompensationPaise)}
         />
       ) : null}

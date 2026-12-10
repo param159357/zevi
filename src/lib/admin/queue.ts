@@ -89,7 +89,7 @@ export async function loadWorkQueue(
   if (approvals) {
     summaries.push({
       kind: "approvals",
-      label: "Worker approvals",
+      label: "Freelancer approvals",
       ...approvals,
       href: ADMIN_ROUTES.approvals,
       emptyNote: "Every submitted portfolio has been reviewed.",

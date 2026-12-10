@@ -64,7 +64,7 @@ export function parseJobDescription(input: unknown): Parsed<string> {
   if (!value) return fail("Describe what you need done.");
   if (value.length < DESCRIPTION_MIN_LENGTH) {
     return fail(
-      `A worker needs more than this to price the job — ${DESCRIPTION_MIN_LENGTH} characters at least.`,
+      `A freelancer needs more than this to price the job — ${DESCRIPTION_MIN_LENGTH} characters at least.`,
     );
   }
   if (value.length > DESCRIPTION_MAX_LENGTH) {

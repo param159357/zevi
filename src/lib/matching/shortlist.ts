@@ -300,8 +300,8 @@ export async function loadShortlist(
       : Promise.resolve(new Map<string, ShortlistSample[]>()),
   ]);
 
-  if (profileError) throw new Error(`Could not load workers: ${profileError.message}`);
-  if (identityError) throw new Error(`Could not load worker names: ${identityError.message}`);
+  if (profileError) throw new Error(`Could not load freelancers: ${profileError.message}`);
+  if (identityError) throw new Error(`Could not load freelancer names: ${identityError.message}`);
   if (statsError) throw new Error(`Could not load category ratings: ${statsError.message}`);
 
   const profileById = new Map((profiles ?? []).map((row) => [row.profile_id, row]));
@@ -324,7 +324,7 @@ export async function loadShortlist(
       {
         optInId: optIn.id,
         workerId: optIn.worker_id,
-        displayName: identity?.display_name ?? "A worker",
+        displayName: identity?.display_name ?? "A freelancer",
         headline: profile.headline,
         status: optIn.status,
         optedInAt: optIn.created_at,

@@ -106,7 +106,7 @@ async function loadJobContext(jobId: string): Promise<JobContext | null> {
     deadlineLabel: job.deadline_at ? formatWhen(job.deadline_at) : null,
     clientName: byId.get(job.client_id) ?? "Your client",
     workerName:
-      (job.assigned_worker_id ? byId.get(job.assigned_worker_id) : null) ?? "Your worker",
+      (job.assigned_worker_id ? byId.get(job.assigned_worker_id) : null) ?? "Your freelancer",
   };
 }
 

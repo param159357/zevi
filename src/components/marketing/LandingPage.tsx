@@ -95,7 +95,7 @@ const FAQS = [
   {
     question: "Is there a maximum project size?",
     answer:
-      "No. Zevi is built for small jobs first, but there's no upper limit. A client's first project above ₹2,000 is reviewed by our team before it goes live.",
+      "No. Projects start at ₹149 and there's no upper limit, and fees get lower as projects get bigger. A client's first project above ₹2,000 is reviewed by our team before it goes live.",
   },
   {
     question: "How do freelancers get approved?",
@@ -146,12 +146,12 @@ export function LandingPage() {
         {/* ---------------------------------------------------------- Hero */}
         <section className={styles.hero} aria-labelledby="hero-heading">
           <div className={styles.heroCopy}>
-            <p className={styles.kicker}>For small digital work in India</p>
-            <h1 id="hero-heading">Small projects, handled properly.</h1>
+            <p className={styles.kicker}>Freelance marketplace for India</p>
+            <h1 id="hero-heading">Hire a freelancer. Pay when you approve.</h1>
             <p className={styles.lede}>
-              Post a slide deck, a poster, a reel edit or anything in between. Reviewed
-              freelancers opt in, you choose one, and your payment stays in escrow until you
-              approve the work.
+              From a ₹149 poster to a complete brand identity. Reviewed freelancers opt in to
+              your brief, you choose one, and your payment stays in escrow until you approve
+              the work.
             </p>
             <div className={styles.heroActions}>
               <Link href={AUTH_ROUTES.signupClient} className={styles.buttonPrimary}>
@@ -195,9 +195,9 @@ export function LandingPage() {
             <div className={styles.pricingGrid}>
               <div className={styles.sectionHeadLeft}>
                 <p className={styles.kicker}>Pricing</p>
-                <h2 id="pricing-heading">Fees that make sense for small jobs.</h2>
+                <h2 id="pricing-heading">Low fees on every project, at any size.</h2>
                 <p>
-                  Posting and applying are free. We charge a small fee on each side only when a
+                  Posting and applying are free. We charge a low fee on each side only when a
                   project is hired, and it falls as the project gets bigger. GST (18%) is added
                   to each fee as its own line.
                 </p>
@@ -363,7 +363,7 @@ export function LandingPage() {
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
             <Logo />
-            <p>A marketplace for small digital projects, with escrow on every job.</p>
+            <p>A freelance marketplace for India, with escrow on every project.</p>
           </div>
           <nav aria-label="Product" className={styles.footerCol}>
             <h3>Product</h3>

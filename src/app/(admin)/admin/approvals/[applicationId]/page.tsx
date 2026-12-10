@@ -47,7 +47,7 @@ export default async function ApplicationReviewPage({
           href={ADMIN_ROUTES.approvals}
           className="text-muted hover:text-foreground text-xs underline underline-offset-4"
         >
-          ← Worker approvals
+          ← Freelancer approvals
         </Link>
 
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

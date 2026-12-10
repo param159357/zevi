@@ -118,7 +118,7 @@ export function RetryPayoutForm({ payoutId }: { payoutId: string }) {
           id={fieldId}
           name="reason"
           maxLength={500}
-          placeholder="Worker re-verified their account on 14 Aug"
+          placeholder="Freelancer re-verified their account on 14 Aug"
           aria-invalid={state.fieldErrors?.reason ? true : undefined}
           aria-describedby={state.fieldErrors?.reason ? errorId : undefined}
           className={

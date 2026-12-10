@@ -90,7 +90,7 @@ export default async function DisputeCasePage({
             <Alert tone="error">
               Escrow on this job is already settled, so this case cannot be decided here.
               It was raised inside spec §11&rsquo;s 48 hours after acceptance, which needs the
-              worker&rsquo;s earning reversed — a flow that is not built. Settle it by hand.
+              freelancer&rsquo;s earning reversed — a flow that is not built. Settle it by hand.
             </Alert>
           ) : null}
 
@@ -150,7 +150,7 @@ export default async function DisputeCasePage({
         {detail.files.length === 0 ? (
           <p className="text-muted text-sm">
             Nothing was uploaded on either side — which spec §11 makes an automatic refund when
-            it is the worker who sent nothing.
+            it is the freelancer who sent nothing.
           </p>
         ) : (
           <ul className="divide-border border-border divide-y rounded-lg border">

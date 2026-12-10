@@ -107,7 +107,7 @@ export default async function UserDetailPage({
         ) : null}
 
         {user.worker ? (
-          <Panel title="As a worker">
+          <Panel title="As a freelancer">
             <Row label="Status" value={`${user.worker.status} · ${user.worker.tier}`} />
             <Row
               label="Rating"

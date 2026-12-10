@@ -309,8 +309,16 @@ open the same one.
 
 - **Client** (capital C, domain) = the person posting and paying for a job.
 - **Client Component** = React `"use client"`. Always write both words.
-- **Worker** = the person doing the job. Never means a Web Worker or Edge
-  Worker; say "Cloudflare Worker" in full if that ever comes up.
+- **Worker** = the person doing the job, **in code only**. Never means a Web
+  Worker or Edge Worker; say "Cloudflare Worker" in full if that ever comes up.
+- **Freelancer** = the same person, **in everything a user reads** (owner
+  decision, 2026-12-10). Screens, emails, errors and URLs say "freelancer"; the
+  routes live under `/freelancer` and `/signup/freelancer`, with permanent
+  redirects from the old `/worker` paths in `next.config.ts`. Tables, columns,
+  enums, the `worker` role and the `worker-samples/` storage prefix keep their
+  names: renaming them would touch the money paths for no user-visible gain.
+- **Never call Zevi a marketplace for "small" work** in user-facing copy
+  (owner decision, 2026-12-10). Projects start at ₹149 with no upper limit.
 
 When ambiguity is possible in code, prefer `clientUser` / `workerUser` over bare
 `client`, which reads as a Supabase client.
@@ -689,7 +697,7 @@ Spec §6's second half, and the first screen an approved worker uses every day.
 - **The feed is filtered by RLS, not by the query.** `approved workers read the
   open feed` (0006) is what limits `jobs` to open rows in a category the worker
   works in; the `.eq`/`.in` in `loadWorkerFeed` are there for `jobs_feed_idx` and
-  for readability. The category tabs are links, so `/worker/jobs` ships no
+  for readability. The category tabs are links, so `/freelancer/jobs` ships no
   route-specific JavaScript at all.
 - **A card's client half comes from `client_profiles` and `public_profiles`.**
   `jobs.client_id` points at `profiles`, so there is no FK to embed along — and

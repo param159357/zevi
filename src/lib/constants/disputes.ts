@@ -33,7 +33,7 @@ export const POST_ACCEPTANCE_HOURS = 48;
 
 export const DISPUTE_ROUTES = {
   /** One case, read by whichever party is signed in. Its own top-level segment
-   *  rather than a child of `/review` or `/worker/work`, because both sides open
+   *  rather than a child of `/review` or `/freelancer/work`, because both sides open
    *  the same screen and neither route group owns it. */
   case: (disputeId: string) => `/disputes/${disputeId}`,
   raise: (jobId: string) => `/disputes/raise/${jobId}`,

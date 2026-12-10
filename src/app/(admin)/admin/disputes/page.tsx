@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils/cn";
 export const metadata: Metadata = { title: "Disputes · Zevi" };
 
 const DECIDED: Record<string, string> = {
-  release: "Released to the worker.",
+  release: "Released to the freelancer.",
   refund: "Refunded to the client, and queued with the gateway.",
   split: "Split, and the client's share is queued with the gateway.",
 };

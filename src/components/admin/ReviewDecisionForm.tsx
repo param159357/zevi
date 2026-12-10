@@ -61,7 +61,7 @@ export function ReviewDecisionForm({ applicationId }: { applicationId: string })
         rows={3}
         maxLength={500}
         error={state.fieldErrors?.reason}
-        hint="Recorded in the audit log, permanently. On a rejection this is what the worker reads, so write it to them."
+        hint="Recorded in the audit log, permanently. On a rejection this is what the freelancer reads, so write it to them."
       />
 
       <TextArea
@@ -69,7 +69,7 @@ export function ReviewDecisionForm({ applicationId }: { applicationId: string })
         label="Internal note"
         rows={2}
         maxLength={2000}
-        hint="Optional, and never shown to the worker."
+        hint="Optional, and never shown to the freelancer."
       />
 
       <div className="grid gap-3 sm:grid-cols-3">

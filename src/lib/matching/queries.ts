@@ -116,7 +116,7 @@ export async function loadOptInCapacity(
   if (profileError) {
     throw new Error(`Could not read your opt-in count: ${profileError.message}`);
   }
-  if (stateError) throw new Error(`Could not read your worker state: ${stateError.message}`);
+  if (stateError) throw new Error(`Could not read your freelancer state: ${stateError.message}`);
 
   const used = profile?.active_opt_ins ?? 0;
   const cap = state?.opt_in_limit_override ?? maxActiveOptIns;
@@ -227,7 +227,7 @@ async function loadFeedCategories(
 }
 
 /**
- * Everything `/worker/jobs` renders. Newest first, spec §6.
+ * Everything `/freelancer/jobs` renders. Newest first, spec §6.
  *
  * `activeCategoryId` narrows the query when it names one of the worker's own
  * categories and is ignored otherwise — a category they do not work in would
@@ -252,7 +252,7 @@ export async function loadWorkerFeed(
   if (workerError) throw new Error(`Could not load your profile: ${workerError.message}`);
   if (!worker) {
     throw new Error(
-      `Signed-in worker ${workerId} has no worker_profiles row. Check ensureRoleRecord.`,
+      `Signed-in freelancer ${workerId} has no worker_profiles row. Check ensureRoleRecord.`,
     );
   }
 

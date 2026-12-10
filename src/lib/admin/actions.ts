@@ -55,7 +55,7 @@ export async function reviewWorkerApplication(
       fieldErrors: {
         reason:
           decision === "reject"
-            ? "Say why. The worker is shown this."
+            ? "Say why. The freelancer is shown this."
             : "Note why, for the audit log.",
       },
     };
@@ -96,7 +96,7 @@ export async function reviewWorkerApplication(
       // The page guard said yes and the database said no, which means the
       // permission was revoked mid-session. Worth a log line, not a crash.
       console.error(`[admin] ${context.user.id} lost review_workers mid-review`);
-      return { status: "error", error: "You no longer have permission to review workers." };
+      return { status: "error", error: "You no longer have permission to review freelancers." };
     case "reason_required":
       return { status: "error", fieldErrors: { reason: "Say why, in a few words at least." } };
     default:
@@ -154,7 +154,7 @@ export async function reviewWorkerKyc(
       fieldErrors: {
         reason:
           decision === "reject"
-            ? "Say why. This is permanent and the worker is told."
+            ? "Say why. This is permanent and the freelancer is told."
             : "Note what you checked, for the audit log.",
       },
     };
@@ -178,7 +178,7 @@ export async function reviewWorkerKyc(
     case "reviewed":
       break;
     case "not_found":
-      return { status: "error", error: "That worker has no KYC on file." };
+      return { status: "error", error: "That freelancer has no KYC on file." };
     case "blocked_no_override":
       return {
         status: "error",

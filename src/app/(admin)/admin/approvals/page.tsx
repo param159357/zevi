@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatCountdown, formatDate, formatTime } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 
-export const metadata: Metadata = { title: "Worker approvals · Zevi" };
+export const metadata: Metadata = { title: "Freelancer approvals · Zevi" };
 
 const DECIDED: Record<string, string> = {
   approve: "Approved. They can see jobs in their categories now.",
@@ -43,7 +43,7 @@ export default async function ApprovalQueuePage({
       ) : null}
 
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Worker approvals</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Freelancer approvals</h1>
         <p className="text-muted text-sm">
           {queue.length === 0
             ? "Nothing waiting. New applications appear here the moment they're submitted."

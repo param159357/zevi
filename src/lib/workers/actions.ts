@@ -52,7 +52,7 @@ const SHA256_PATTERN = /^[a-f0-9]{64}$/;
  * and the log still needs the original.
  */
 function describeWriteError(error: { code?: string; message: string }): string {
-  console.error(`[workers] write failed ${error.code ?? "?"}: ${error.message}`);
+  console.error(`[freelancers] write failed ${error.code ?? "?"}: ${error.message}`);
 
   if (error.message.includes("at most")) {
     return "That category is full. Remove a sample before adding another.";
@@ -136,7 +136,7 @@ async function purgeObject(fileId: string, storageKey: string): Promise<void> {
   // A missing object is the state we wanted; anything else is worth knowing
   // about, but not worth failing the worker's action over.
   if (removeError) {
-    console.error(`[workers] could not remove ${storageKey}: ${removeError.message}`);
+    console.error(`[freelancers] could not remove ${storageKey}: ${removeError.message}`);
   }
 
   const { error } = await admin
@@ -145,14 +145,14 @@ async function purgeObject(fileId: string, storageKey: string): Promise<void> {
     .eq("id", fileId)
     .is("purged_at", null);
 
-  if (error) console.error(`[workers] could not mark file ${fileId} purged: ${error.message}`);
+  if (error) console.error(`[freelancers] could not mark file ${fileId} purged: ${error.message}`);
 }
 
 /** An object that never became a `files` row: nothing to keep, so it just goes. */
 async function purgeUnregistered(storageKey: string): Promise<void> {
   const admin = createServiceRoleClient();
   const { error } = await admin.storage.from(SAMPLE_BUCKET).remove([storageKey]);
-  if (error) console.error(`[workers] could not remove ${storageKey}: ${error.message}`);
+  if (error) console.error(`[freelancers] could not remove ${storageKey}: ${error.message}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -373,7 +373,7 @@ export async function createSampleUrl(sampleId: string): Promise<SampleUrlResult
     .createSignedUrl(data.files.storage_key, SAMPLE_URL_TTL_SECONDS);
 
   if (signError || !signed) {
-    console.error(`[workers] could not sign ${sampleId}: ${signError?.message}`);
+    console.error(`[freelancers] could not sign ${sampleId}: ${signError?.message}`);
     return { ok: false, error: "We couldn't open that file. Try again." };
   }
 
@@ -426,7 +426,7 @@ export async function submitWorkerApplication(): Promise<SubmitApplicationResult
         error: "This account has used its one resubmission. Write to support.",
       };
     case "not_a_worker":
-      return { ok: false, error: "This account isn't set up as a worker." };
+      return { ok: false, error: "This account isn't set up as a freelancer." };
     default:
       throw new Error(`submit_worker_application returned ${data.status}`);
   }

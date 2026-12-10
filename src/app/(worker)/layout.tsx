@@ -13,7 +13,7 @@ export default async function WorkerLayout({ children }: { children: ReactNode }
   const context = await requireRole("worker");
 
   return (
-    <WorkspaceShell name={context.profile.display_name ?? context.profile.full_name} label="Freelancer workspace" home="/worker" navigation={<WorkerNav />}>
+    <WorkspaceShell name={context.profile.display_name ?? context.profile.full_name} label="Freelancer workspace" home="/freelancer" navigation={<WorkerNav />}>
       {children}
     </WorkspaceShell>
   );

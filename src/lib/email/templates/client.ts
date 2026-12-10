@@ -64,7 +64,7 @@ export const paymentReceived = defineTemplate({
         kind: "facts",
         rows: [
           { label: "Job", value: p.jobRef },
-          { label: "Worker", value: p.workerName },
+          { label: "Freelancer", value: p.workerName },
           ...(p.deadlineLabel ? [{ label: "Due", value: p.deadlineLabel }] : []),
           { label: "Budget (held in escrow)", value: formatPaise(p.budgetPaise) },
           { label: "Zevi commission", value: formatPaise(p.commissionPaise) },
@@ -74,7 +74,7 @@ export const paymentReceived = defineTemplate({
       },
       {
         kind: "note",
-        text: "Zevi holds the budget until you accept the work. The worker is paid after that, not before.",
+        text: "Zevi holds the budget until you accept the work. The freelancer is paid after that, not before.",
       },
     ],
     action: { label: "View the job", url: p.url },
@@ -99,20 +99,20 @@ export const shortlistReady = defineTemplate({
     url: "url",
   },
   build: (p) => ({
-    subject: `Workers are ready for job ${p.jobRef}`,
+    subject: `Freelancers are ready for job ${p.jobRef}`,
     preheader: `Someone has opted in to "${p.jobTitle}". Nobody is charged until you pick.`,
-    heading: "You have workers to look at",
+    heading: "You have freelancers to look at",
     blocks: [
       {
         kind: "paragraph",
-        text: `Workers have opted in to "${p.jobTitle}". You can read their answers and see their past work side by side.`,
+        text: `Freelancers have opted in to "${p.jobTitle}". You can read their answers and see their past work side by side.`,
       },
       {
         kind: "note",
-        text: "Nothing is charged until you pick someone. More workers may opt in while you decide.",
+        text: "Nothing is charged until you pick someone. More freelancers may opt in while you decide.",
       },
     ],
-    action: { label: "Review workers", url: p.url },
+    action: { label: "Review freelancers", url: p.url },
   }),
 });
 
@@ -149,7 +149,7 @@ export const workDelivered = defineTemplate({
       },
       {
         kind: "note",
-        text: `You have ${p.windowLabel} to accept or ask for the one free revision. If you do nothing, it is accepted automatically on ${p.deadlineLabel} and the worker is paid.`,
+        text: `You have ${p.windowLabel} to accept or ask for the one free revision. If you do nothing, it is accepted automatically on ${p.deadlineLabel} and the freelancer is paid.`,
       },
     ],
     action: { label: "Review the delivery", url: p.url },
@@ -195,7 +195,7 @@ export const autoAcceptReminder = defineTemplate({
       },
       {
         kind: "note",
-        text: "If you do nothing, the delivery is accepted for you and the worker is paid. You can still accept early or ask for the one free revision before then.",
+        text: "If you do nothing, the delivery is accepted for you and the freelancer is paid. You can still accept early or ask for the one free revision before then.",
       },
     ],
     action: { label: "Review the delivery", url: p.url },
@@ -241,8 +241,8 @@ export const jobCompleted = defineTemplate({
         kind: "facts",
         rows: [
           { label: "Job", value: p.jobRef },
-          { label: "Worker", value: p.workerName },
-          { label: "Released to the worker", value: formatPaise(p.budgetPaise), strong: true },
+          { label: "Freelancer", value: p.workerName },
+          { label: "Released to the freelancer", value: formatPaise(p.budgetPaise), strong: true },
         ],
       },
       {

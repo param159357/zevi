@@ -68,7 +68,7 @@ export function RatingPanel({ state }: { state: RatingState }) {
             {who} won&apos;t see this until they&apos;ve rated you too, or until{" "}
             {state.windowEndsAt ? formatDate(state.windowEndsAt) : "the rating window closes"}.
             Ratings can&apos;t be edited afterwards.
-            {isClient ? " Ratings build a worker's reputation, so be fair and specific." : ""}
+            {isClient ? " Ratings build a freelancer's reputation, so be fair and specific." : ""}
           </p>
         ) : null}
       </div>

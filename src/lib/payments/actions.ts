@@ -71,7 +71,7 @@ function describeRpcError(
   console.error(`[payments] ${context} failed ${error.code ?? "?"}: ${error.message}`);
 
   if (error.message.includes("already has an active assignment")) {
-    return "This job already has a worker on it. Reload to see who.";
+    return "This job already has a freelancer on it. Reload to see who.";
   }
   if (error.message.includes("already has a payment in flight")) {
     return "There's already a payment being taken for this job. Reload before trying again.";
@@ -83,10 +83,10 @@ function describeRpcError(
     return "This job isn't open any more. Reload to see where it got to.";
   }
   if (error.message.includes("cannot be selected")) {
-    return "That worker has withdrawn. Reload to see who's still available.";
+    return "That freelancer has withdrawn. Reload to see who's still available.";
   }
   if (error.message.includes("is not eligible to take work")) {
-    return "That worker can't take this job any more. Pick someone else.";
+    return "That freelancer can't take this job any more. Pick someone else.";
   }
   if (error.code === "42501" || error.message.includes("only the client")) {
     return "That job isn't yours to assign.";
@@ -132,7 +132,7 @@ export async function startJobPayment(input: {
   }
 
   if (!optIn) {
-    return { ok: false, error: "That worker isn't on this job's list. Reload the page." };
+    return { ok: false, error: "That freelancer isn't on this job's list. Reload the page." };
   }
 
   if (!PICKABLE_OPT_IN_STATUSES.includes(optIn.status)) {
@@ -140,7 +140,7 @@ export async function startJobPayment(input: {
       ok: false,
       error:
         optIn.status === "withdrawn"
-          ? "That worker has withdrawn. Reload to see who's still available."
+          ? "That freelancer has withdrawn. Reload to see who's still available."
           : "This job has already been assigned. Reload to see who's on it.",
     };
   }
@@ -354,5 +354,5 @@ async function loadWorkerName(
     .eq("profile_id", workerId)
     .maybeSingle();
 
-  return data?.display_name ?? "the worker";
+  return data?.display_name ?? "the freelancer";
 }
